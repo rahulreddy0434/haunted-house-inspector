@@ -1,7 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback } from "react";
+import { useCopyText } from "@/hooks/useCopyText";
 import { Card } from "@/components/ui/Card";
+import { CARD_14, SECONDARY_BUTTON } from "@/components/ui/styles";
 import type { UrgencyLevel } from "@/types/inspection";
 
 export interface JobBriefProps {
@@ -9,64 +11,9 @@ export interface JobBriefProps {
   urgency: UrgencyLevel;
 }
 
-type CopyState = "idle" | "copied" | "failed";
-
-/** How long "Copied!" stays visible (requirement: at least 2 seconds). */
-const COPIED_DURATION_MS = 2500;
-
 export function JobBrief({ jobBrief, urgency }: JobBriefProps) {
-  const [copyState, setCopyState] = useState<CopyState>("idle");
-  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const mountedRef = useRef(true);
-  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
-
-  const clearTimer = useCallback(() => {
-    if (timeoutRef.current !== null) {
-      clearTimeout(timeoutRef.current);
-      timeoutRef.current = null;
-    }
-  }, []);
-
-  useEffect(() => {
-    mountedRef.current = true;
-    return () => {
-      mountedRef.current = false;
-      clearTimer();
-    };
-  }, [clearTimer]);
-
-  // Select the text when the manual-copy fallback appears.
-  useEffect(() => {
-    if (copyState === "failed" && textareaRef.current) {
-      textareaRef.current.focus();
-      textareaRef.current.select();
-    }
-  }, [copyState]);
-
-  const handleCopy = useCallback(async () => {
-    clearTimer();
-    let ok = false;
-    try {
-      const clipboard =
-        typeof navigator !== "undefined" ? navigator.clipboard : undefined;
-      if (clipboard && typeof clipboard.writeText === "function") {
-        await clipboard.writeText(jobBrief);
-        ok = true;
-      }
-    } catch {
-      ok = false;
-    }
-    if (!mountedRef.current) return;
-    if (ok) {
-      setCopyState("copied");
-      timeoutRef.current = setTimeout(() => {
-        timeoutRef.current = null;
-        if (mountedRef.current) setCopyState("idle");
-      }, COPIED_DURATION_MS);
-    } else {
-      setCopyState("failed");
-    }
-  }, [jobBrief, clearTimer]);
+  const { state: copyState, copy, fallbackRef } = useCopyText();
+  const handleCopy = useCallback(() => copy(jobBrief), [copy, jobBrief]);
 
   if (urgency === "emergency") return null;
 
@@ -75,30 +22,42 @@ export function JobBrief({ jobBrief, urgency }: JobBriefProps) {
       as="section"
       tone="bare"
       aria-labelledby="job-brief-heading"
-      className="rounded-lg border border-gray-300 bg-white p-4 text-gray-900 haunted:border-haunted-border haunted:bg-haunted-surface haunted:text-haunted-text"
+      className={`${CARD_14} flex flex-col gap-2.5`}
     >
-      <div className="flex items-center justify-between gap-3">
-        <h2 id="job-brief-heading" className="text-lg font-semibold">
-          Job brief
-        </h2>
-        <button
-          type="button"
-          onClick={handleCopy}
-          aria-label="Copy job brief"
-          className="rounded-md border border-blue-800 bg-blue-700 px-3 py-1.5 text-sm font-semibold text-white hover:bg-blue-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 haunted:border-haunted-accent haunted:bg-haunted-accent haunted:text-haunted-on-accent haunted:hover:bg-haunted-accent-hover haunted:focus-visible:ring-haunted-accent haunted:focus-visible:ring-offset-haunted-bg"
+      <h2 id="job-brief-heading" className="text-base font-semibold">
+        Job brief for the tradesperson
+      </h2>
+
+      <p className="whitespace-pre-wrap text-sm leading-[21px]">{jobBrief}</p>
+
+      <button
+        type="button"
+        onClick={handleCopy}
+        className={`flex min-h-[44px] items-center gap-2 self-start rounded-[10px] px-3.5 text-sm font-semibold ${SECONDARY_BUTTON}`}
+      >
+        <svg
+          aria-hidden="true"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
         >
-          Copy
-        </button>
-      </div>
+          <rect x="9" y="9" width="11" height="11" rx="2" />
+          <path d="M5 15V5a2 2 0 0 1 2-2h8" />
+        </svg>
+        Copy job brief
+      </button>
 
-      <p className="mt-3 whitespace-pre-wrap text-base">{jobBrief}</p>
-
-      <div aria-live="polite" role="status" className="mt-2 text-sm font-medium">
+      <div aria-live="polite" role="status" className="text-sm font-medium empty:hidden">
         {copyState === "copied" && (
-          <span className="text-green-800 haunted:text-haunted-ok">Copied!</span>
+          <span className="text-badge-monitor-text haunted:text-haunted-ok">Copied!</span>
         )}
         {copyState === "failed" && (
-          <span className="text-red-800 haunted:text-haunted-error">
+          <span className="text-normal-emergency haunted:text-haunted-error">
             Copying didn&apos;t work. Select the text below and copy it yourself.
           </span>
         )}
@@ -106,13 +65,13 @@ export function JobBrief({ jobBrief, urgency }: JobBriefProps) {
 
       {copyState === "failed" && (
         <textarea
-          ref={textareaRef}
+          ref={fallbackRef as React.RefObject<HTMLTextAreaElement>}
           readOnly
           rows={6}
           value={jobBrief}
           aria-label="Job brief text to copy"
           onFocus={(e) => e.currentTarget.select()}
-          className="mt-2 w-full rounded-md border border-gray-500 bg-gray-50 p-2 text-sm text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 haunted:border-haunted-border haunted:bg-haunted-field haunted:text-haunted-text haunted:focus-visible:ring-haunted-accent haunted:focus-visible:ring-offset-haunted-bg"
+          className="mt-2 w-full rounded-md border border-normal-muted bg-normal-card p-2 text-sm text-normal-text focus:outline-none focus-visible:ring-2 focus-visible:ring-normal-accent haunted:border-haunted-border haunted:bg-haunted-field haunted:text-haunted-text haunted:focus-visible:ring-haunted-accent haunted:focus-visible:ring-offset-haunted-bg"
         />
       )}
     </Card>

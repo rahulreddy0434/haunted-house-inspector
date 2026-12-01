@@ -145,7 +145,7 @@ describe('StatusPanel states', () => {
     status({ status: 'booked', bookedSlot: B });
     setup();
     expect(await screen.findByText(HOMEOWNER_STATUS_TEXT.booked)).toBeTruthy();
-    expect(screen.getByText(/Your appointment:/)).toBeTruthy();
+    expect(screen.getByText(/Your booking is confirmed\. The tradesperson will arrive/)).toBeTruthy();
     expect(document.querySelector(`time[datetime="${B}"]`)).toBeTruthy();
     expect(screen.getByText(STATUS_SAFETY_LINE)).toBeTruthy();
     expect(screen.queryByLabelText('Your reply')).toBeNull();
@@ -243,7 +243,7 @@ describe('StatusPanel booking flow', () => {
     route('POST', BOOK_URL, { status: 200, body: { status: 'booked', bookedSlot: B } });
     const { user } = setup();
     await pick(user, B);
-    const confirmation = await screen.findByText(/Your appointment:/);
+    const confirmation = await screen.findByText(/Your booking is confirmed\. The tradesperson will arrive/);
     expect(document.querySelector(`time[datetime="${B}"]`)).toBeTruthy();
     expect(screen.getByText(STATUS_SAFETY_LINE)).toBeTruthy();
     expect(screen.queryByRole('radio')).toBeNull();

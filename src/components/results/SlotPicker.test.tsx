@@ -27,9 +27,9 @@ function setup(
 const confirmButton = () => screen.getByRole('button', { name: 'Confirm this time' });
 
 describe('SlotPicker', () => {
-  it('renders radios in a fieldset group named "Pick a time" sharing one name', () => {
+  it('renders radios in a fieldset group named "Offered start times" sharing one name', () => {
     setup();
-    const group = screen.getByRole('group', { name: 'Pick a time' });
+    const group = screen.getByRole('group', { name: 'Offered start times' });
     expect(group.tagName).toBe('FIELDSET');
     const radios = within(group).getAllByRole('radio');
     expect(radios).toHaveLength(3);

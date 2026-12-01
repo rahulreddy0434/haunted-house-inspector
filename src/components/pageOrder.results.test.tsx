@@ -102,12 +102,12 @@ function textElement(root: HTMLElement, text: string, selector = 'p, legend, a')
   );
 }
 
-/** The page-level link: the declined status card has its own copy earlier on the page. */
+/** The page-level back link: the first one. The declined status card has its own copy later on the page. */
 function pageLink(root: HTMLElement): Element | null {
   const links = Array.from(root.querySelectorAll('a')).filter(
     (a) => a.textContent === 'Start a new inspection',
   );
-  return links[links.length - 1] ?? null;
+  return links[0] ?? null;
 }
 
 function expectInOrder(named: [string, Element | null][]): void {
@@ -139,27 +139,29 @@ describe('Results page order', () => {
       const holder = await renderResults();
 
       const last: [string, Element | null][] = [];
-      if (status === 'accepted') last.push(['Pick a time', textElement(holder, 'Pick a time', 'legend')]);
-      if (status === 'booked') last.push(['booking confirmation', textElement(holder, 'Your appointment')]);
+      if (status === 'accepted') last.push(['Offered start times', textElement(holder, 'Offered start times', 'legend')]);
+      if (status === 'booked') last.push(['booking confirmation', textElement(holder, 'Your booking is confirmed. The tradesperson will arrive')]);
 
       expectInOrder([
-        ['heading', holder.querySelector('h1')],
-        ['urgency', holder.querySelector('h1')?.nextElementSibling ?? null],
-        ['issue', holder.querySelector('section[aria-label="Issue summary"]')],
-        ['cost', holder.querySelector('section[aria-label="Rough cost"]')],
-        ['job brief', holder.querySelector('#job-brief-heading')],
-        ['status', holder.querySelector('section[aria-label="Job status"]')],
-        ['chat', heading(holder, 'Messages')],
-        ...last,
-        ['likely diagnosis note', textElement(holder, 'This is a likely diagnosis')],
-        ['results notice', textElement(holder, RESULTS_PAGE_NOTICE)],
         ['Start a new inspection', pageLink(holder)],
+        ['urgency', holder.querySelector('[data-section="urgency-meter"]')],
+        ['heading', holder.querySelector('h1')],
+        ['likely diagnosis note', textElement(holder, 'This is a likely diagnosis')],
+        ['trade and confidence', holder.querySelector('section[aria-label="Trade and confidence"]')],
+        ['cost', holder.querySelector('section[aria-label="Likely cost"]')],
+        ['job brief', holder.querySelector('#job-brief-heading')],
+        ['questions', heading(holder, 'Questions a tradesperson may ask')],
+        ['safe things', heading(holder, 'Safe things you can do now')],
+        ['chat', heading(holder, 'Messages')],
+        ['status', holder.querySelector('section[aria-label="Job status"]')],
+        ...last,
+        ['results notice', textElement(holder, RESULTS_PAGE_NOTICE)],
         ['help', heading(holder, HELP_HEADING)],
       ]);
 
       // Booking controls: only one of the two, only for its status.
-      expect(textElement(holder, 'Pick a time', 'legend') !== null).toBe(status === 'accepted');
-      expect(textElement(holder, 'Your appointment') !== null).toBe(status === 'booked');
+      expect(textElement(holder, 'Offered start times', 'legend') !== null).toBe(status === 'accepted');
+      expect(textElement(holder, 'Your booking is confirmed. The tradesperson will arrive') !== null).toBe(status === 'booked');
       // Nothing from the job content follows the booking control except the notices and links.
       expect(holder.querySelector('section[aria-label="Booking"]') !== null).toBe(
         status === 'accepted' || status === 'booked',
@@ -175,8 +177,8 @@ describe('Results page order', () => {
     expect(holder.textContent).toContain(EMERGENCY_MESSAGE);
     expect(heading(holder, 'Messages')).toBeNull();
     expect(heading(holder, HELP_HEADING)).toBeNull();
-    expect(textElement(holder, 'Pick a time', 'legend')).toBeNull();
-    expect(textElement(holder, 'Your appointment')).toBeNull();
+    expect(textElement(holder, 'Offered start times', 'legend')).toBeNull();
+    expect(textElement(holder, 'Your booking is confirmed. The tradesperson will arrive')).toBeNull();
     expect(holder.querySelector('section[aria-label="Booking"]')).toBeNull();
     expect(urls.some((u) => u.includes('/chat') || u.endsWith('/status'))).toBe(false);
     expect(textElement(holder, 'Start a new inspection', 'a')).not.toBeNull();
@@ -185,17 +187,16 @@ describe('Results page order', () => {
   it('shows "Pick a time" after the chat and before the notices within one chat poll of an accept', async () => {
     currentStatus = 'new';
     const holder = await renderResults();
-    expect(textElement(holder, 'Pick a time', 'legend')).toBeNull();
+    expect(textElement(holder, 'Offered start times', 'legend')).toBeNull();
 
     currentStatus = 'accepted';
     await advance(FAST_INTERVAL_MS);
 
     expectInOrder([
-      ['status', holder.querySelector('section[aria-label="Job status"]')],
       ['chat', heading(holder, 'Messages')],
-      ['Pick a time', textElement(holder, 'Pick a time', 'legend')],
+      ['status', holder.querySelector('section[aria-label="Job status"]')],
+      ['Offered start times', textElement(holder, 'Offered start times', 'legend')],
       ['results notice', textElement(holder, RESULTS_PAGE_NOTICE)],
-      ['Start a new inspection', pageLink(holder)],
       ['help', heading(holder, HELP_HEADING)],
     ]);
   });

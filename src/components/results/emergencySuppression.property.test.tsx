@@ -82,19 +82,30 @@ function renderView(r: InspectionResult) {
 
 type Rendered = ReturnType<typeof render>;
 
-function expectEmergencyOnly(r: InspectionResult, { container, queryByRole, queryByText }: Rendered) {
+function expectEmergencyOnly(
+  r: InspectionResult,
+  { container, queryByRole, queryByText }: Rendered,
+  realView = false,
+) {
   const text = container.textContent ?? '';
 
   // present
   expect(queryByText(EXPECTED_MESSAGE)).not.toBeNull();
   expect(queryByRole('alert')?.textContent).toContain(EXPECTED_MESSAGE);
   expect(queryByText('Emergency')).not.toBeNull();
-  expect(text).toContain(r.likelyIssue);
+  if (realView) {
+    // The real emergency page shows the fixed title, never the AI issue (Requirement 5.1, 5.2).
+    expect(queryByRole('heading', { level: 1 })?.textContent).toBe('Possible emergency');
+    expect(queryByRole('link', { name: 'Start a new inspection' })?.getAttribute('href')).toBe('/');
+    expect(text).not.toContain(r.likelyIssue);
+  } else {
+    expect(text).toContain(r.likelyIssue);
+  }
 
   // absent
   expect(text).not.toContain('CA$');
   expect(text).not.toContain('rough range, not a quote');
-  expect(text).not.toContain('Rough cost');
+  expect(text).not.toContain('Likely cost');
   expect(text).not.toContain('BRIEF-');
   expect(queryByRole('button', { name: /copy/i })).toBeNull();
   expect(text).not.toContain('STEP-');
@@ -125,7 +136,7 @@ describe('Property 13: emergency suppression', () => {
     fc.assert(
       fc.property(resultArb(fc.constant<UrgencyLevel>('emergency')), (r) => {
         const view = renderView(r);
-        expectEmergencyOnly(r, view);
+        expectEmergencyOnly(r, view, true);
         view.unmount();
       }),
       { numRuns: 50 },
@@ -141,7 +152,7 @@ describe('Property 13: emergency suppression', () => {
 
         expect(text).toContain('CA$');
         expect(text).toContain('rough range, not a quote');
-        expect(text).toContain('Rough cost');
+        expect(text).toContain('Likely cost');
         expect(text).toContain(r.jobBrief);
         expect(queryByRole('button', { name: /copy/i })).not.toBeNull();
         expect(text).toContain('STEP-');

@@ -2,12 +2,16 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Card } from '@/components/ui/Card';
-import { TimeText } from '@/components/ui/TimeText';
 import { BODY, MUTED } from '@/components/ui/styles';
 import { SlotPicker } from '@/components/results/SlotPicker';
 import type { UseStatusPollingReturn } from '@/hooks/useStatusPolling';
 import { EMERGENCY_MESSAGE } from '@/lib/emergency/messages';
-import { ERROR_MESSAGES, JOB_CHANGED_NOTICE, STATUS_SAFETY_LINE } from '@/lib/jobs/copy';
+import {
+  ERROR_MESSAGES,
+  JOB_CHANGED_NOTICE,
+  STATUS_SAFETY_LINE,
+} from '@/lib/jobs/copy';
+import { formatSlotSentence } from '@/lib/utils/formatSlot';
 import { homeownerStatusViewSchema } from '@/lib/validation/jobSchema';
 import type { HomeownerStatusView } from '@/types/job';
 
@@ -196,23 +200,30 @@ export function BookingControls({ id, polling, embedded = false }: BookingContro
       ) : null}
 
       {view?.status === 'accepted' ? (
-        <SlotPicker
-          slots={view.offeredSlots.filter((slot) => !removedSlots.includes(slot))}
-          booking={booking}
-          onConfirm={(slot) => void confirmSlot(slot)}
-          error={bookError}
-        />
+        <div className="flex flex-col gap-3.5">
+          {/* The status text above (tracker or status panel) already says this. */}
+          <SlotPicker
+            slots={view.offeredSlots.filter((slot) => !removedSlots.includes(slot))}
+            booking={booking}
+            onConfirm={(slot) => void confirmSlot(slot)}
+            error={bookError}
+          />
+        </div>
       ) : null}
 
       {view?.status === 'booked' ? (
-        <div className="space-y-3">
+        <div className="flex flex-col gap-2.5">
           <p
             role="status"
             ref={confirmationRef}
             tabIndex={-1}
-            className={`${BODY} focus:outline-none`}
+            className={`${BODY} text-[15px] leading-[22px] focus:outline-none`}
           >
-            Your appointment: <TimeText iso={view.bookedSlot} />
+            Your booking is confirmed. The tradesperson will arrive{' '}
+            <time dateTime={view.bookedSlot} className="font-bold">
+              {formatSlotSentence(view.bookedSlot)}
+            </time>
+            .
           </p>
           <p className={MUTED}>{STATUS_SAFETY_LINE}</p>
         </div>
@@ -221,8 +232,11 @@ export function BookingControls({ id, polling, embedded = false }: BookingContro
   );
 
   if (embedded) return content;
+  const look = showConfirmation
+    ? 'rounded-card border border-badge-monitor-text bg-badge-monitor-bg p-4 text-badge-monitor-text haunted:border-haunted-border haunted:bg-haunted-surface haunted:text-haunted-text'
+    : 'rounded-card border border-normal-notice-border bg-normal-notice p-4 text-normal-text haunted:border-haunted-border haunted:bg-haunted-surface haunted:text-haunted-text';
   return (
-    <Card as="section" tone="status" aria-label="Booking" className="space-y-3">
+    <Card as="section" tone="bare" aria-label="Booking" className={`space-y-3.5 ${look}`}>
       {content}
     </Card>
   );

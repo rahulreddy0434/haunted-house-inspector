@@ -1,4 +1,5 @@
 import { Card } from "@/components/ui/Card";
+import { CARD_14, MUTED_TEXT } from "@/components/ui/styles";
 import type { UrgencyLevel } from "@/types/inspection";
 import { formatCurrency } from "@/lib/utils/formatCurrency";
 
@@ -23,17 +24,12 @@ export function CostRange({ costRangeLow, costRangeHigh, urgency }: CostRangePro
       : `${formatCurrency(costRangeLow)} – ${formatCurrency(costRangeHigh)}`;
 
   return (
-    <Card as="section" aria-label="Rough cost">
-      <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-700 haunted:text-haunted-muted">
-        Rough cost
-      </h2>
-      <p className="mt-1 text-2xl font-bold" data-testid="cost-amount">
+    <Card as="section" tone="bare" aria-label="Likely cost" className={`${CARD_14} flex flex-col gap-1`}>
+      <h2 className={`text-[13px] font-semibold ${MUTED_TEXT}`}>Likely cost</h2>
+      <p className="text-[28px] font-bold tracking-[-0.5px]" data-testid="cost-amount">
         {amount}
       </p>
-      <p
-        className="mt-1 text-sm text-slate-700 haunted:text-haunted-muted"
-        data-testid="cost-label"
-      >
+      <p className={`text-sm font-medium ${MUTED_TEXT}`} data-testid="cost-label">
         rough range, not a quote
       </p>
     </Card>

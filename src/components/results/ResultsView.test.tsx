@@ -50,8 +50,11 @@ describe("ResultsView", () => {
   it("renders a normal result", () => {
     setHook({ result: normalResult });
     render(<ResultsView id="x" />);
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Your inspection result");
-    expect(screen.getByText("A dripping pipe under the sink.")).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("A dripping pipe under the sink.");
+    expect(screen.getByText("Who to call")).toBeTruthy();
+    expect(screen.getByText("Likely cost")).toBeTruthy();
+    expect(screen.getByText("Questions a tradesperson may ask")).toBeTruthy();
+    expect(screen.getByText("Safe things you can do now")).toBeTruthy();
     expect(screen.getByText("AI confidence in this diagnosis")).toBeTruthy();
     expect(screen.getByText("~70%")).toBeTruthy();
     expect(screen.getByTestId("cost-label").textContent).toBe("rough range, not a quote");
@@ -66,7 +69,7 @@ describe("ResultsView", () => {
       "with costs, brief and steps",
       { ...emergencyResult, costRangeLow: 100, costRangeHigh: 900, jobBrief: "Brief text", diySteps: ["Do a thing"] },
     ],
-  ])("emergency (%s): only banner, h1, badge and likely issue", (_n, base) => {
+  ])("emergency (%s): only banner, reason, badge, h1 and new-inspection link", (_n, base) => {
     const result = {
       ...base,
       likelyIssue: "MARKER_ISSUE gas smell near boiler",
@@ -84,15 +87,21 @@ describe("ResultsView", () => {
     const main = container.querySelector("main")!;
     expect(main.firstElementChild?.contains(banner)).toBe(true);
     expect(screen.getByText("Emergency")).toBeTruthy();
-    expect(screen.getByText("MARKER_ISSUE gas smell near boiler")).toBeTruthy();
+    expect(h1.textContent).toBe("Possible emergency");
+    expect(screen.getByRole("link", { name: "Start a new inspection" }).getAttribute("href")).toBe("/");
+    expect(main.querySelectorAll("[class*='haunted:']")).toHaveLength(0);
     const text = container.textContent ?? "";
     for (const absent of [
+      "MARKER_ISSUE",
       "MARKER_TRADE",
       "MARKER_Q1",
       "MARKER_Q2",
       "MARKER_BRIEF",
       "MARKER_DIY",
       "Questions that could help",
+      "Questions a tradesperson may ask",
+      "Safe things you can do now",
+      "Likely cost",
       "Who to call",
       "AI confidence",
       "CA$",
@@ -107,9 +116,9 @@ describe("ResultsView", () => {
   it("mounts the status panel with the id for a non-emergency result, after the job brief", () => {
     setHook({ result: normalResult });
     render(<ResultsView id="job-42" />);
-    const mock = screen.getByTestId("status-panel-mock");
-    expect(screen.getAllByTestId("status-panel-mock")).toHaveLength(1);
-    expect(panel.calls.at(-1)?.id).toBe("job-42");
+    const mock = screen.getByRole("region", { name: "Job status" });
+    expect(screen.getAllByRole("region", { name: "Job status" })).toHaveLength(1);
+    expect(screen.getAllByText("Checking your job status…")).toHaveLength(1);
     const copy = screen.getByRole("button", { name: "Copy job brief" });
     expect(copy.compareDocumentPosition(mock) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
@@ -127,11 +136,12 @@ describe("ResultsView", () => {
   ])("does not mount the status panel for an emergency by %s", (_n, result) => {
     setHook({ result });
     render(<ResultsView id="x" />);
-    expect(screen.queryByTestId("status-panel-mock")).toBeNull();
+    expect(screen.queryByRole("region", { name: "Job status" })).toBeNull();
     expect(panel.calls).toHaveLength(0);
+    expect(panel.pollingOptions).toHaveLength(0);
     expect(screen.getByText(EMERGENCY_MESSAGE)).toBeTruthy();
     expect(screen.getByText("Emergency")).toBeTruthy();
-    expect(screen.getByText(result.likelyIssue)).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Possible emergency");
   });
 
   it("keeps the diagnosis notice and new-inspection link in the normal view", () => {

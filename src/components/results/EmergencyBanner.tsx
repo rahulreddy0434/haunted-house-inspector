@@ -15,15 +15,25 @@ export function EmergencyBanner({ urgency }: EmergencyBannerProps) {
     <div
       role="alert"
       aria-live="assertive"
-      className="flex items-start gap-4 rounded-lg border-4 border-red-900 bg-red-700 p-5 text-white"
+      className="flex items-start gap-3.5 rounded-2xl bg-normal-emergency p-5 text-white"
     >
-      <span
+      <svg
         aria-hidden="true"
-        className="shrink-0 text-4xl font-extrabold leading-none"
+        width="30"
+        height="30"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="mt-0.5 shrink-0"
       >
-        ⚠
-      </span>
-      <p className="text-xl font-bold leading-snug">{EMERGENCY_MESSAGE}</p>
+        <path d="M12 3l10 18H2L12 3z" />
+        <path d="M12 10v5" />
+        <path d="M12 18h.01" />
+      </svg>
+      <p className="text-[19px] font-semibold leading-7">{EMERGENCY_MESSAGE}</p>
     </div>
   );
 }

@@ -7,10 +7,10 @@ import type { UrgencyLevel } from '@/types/inspection';
 afterEach(cleanup);
 
 const CASES: Array<{ level: UrgencyLevel; label: string; hue: RegExp }> = [
-  { level: 'emergency', label: 'Emergency', hue: /red-/ },
-  { level: 'urgent', label: 'Urgent — act today', hue: /orange-/ },
-  { level: 'soon', label: 'Soon — within a week', hue: /yellow-/ },
-  { level: 'monitor', label: 'Monitor — keep an eye on it', hue: /green-/ },
+  { level: 'emergency', label: 'Emergency', hue: /^(bg|text|border)-badge-emergency-/ },
+  { level: 'urgent', label: 'Urgent — act today', hue: /^(bg|text|border)-badge-urgent-/ },
+  { level: 'soon', label: 'Soon — within a week', hue: /^(bg|text|border)-badge-soon-/ },
+  { level: 'monitor', label: 'Monitor — keep an eye on it', hue: /^(bg|text|border)-badge-monitor-/ },
 ];
 
 function classesOf(level: UrgencyLevel): string[] {
@@ -85,7 +85,7 @@ describe('UrgencyBadge', () => {
   it('uses distinct colour class sets per level', () => {
     const sets = CASES.map(({ level }) =>
       classesOf(level)
-        .filter((c) => /-(100|900|600|950|400)$/.test(c))
+        .filter((c) => /^(bg|text|border)-badge-/.test(c))
         .sort()
         .join(' '),
     );

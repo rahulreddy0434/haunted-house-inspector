@@ -213,35 +213,35 @@ Rules that apply to every task:
     - Run `next lint`, `tsc --noEmit` and `vitest --run`. Check that `answerMapper` tests and `sourceScan.test.ts` pass unchanged.
     - _Requirements: 15.12_
 
-- [ ] 5. Result page, with the desktop columns
-  - [ ] 5.1 Rebuild the result sections in the mockup order
+- [x] 5. Result page, with the desktop columns
+  - [x] 5.1 Rebuild the result sections in the mockup order
     - In `ResultsView.tsx` (`NormalResult`), render in this order: "Start a new inspection" link with a back arrow, issue `h1`, "This is a likely diagnosis, not a certain one.", the "Who to call" and "AI confidence in this diagnosis" card (two values side by side at 390 px, confidence bar filled to the percentage, "~<n>%"), the "Likely cost" card (28 px, weight 700, existing `CostRange` format, "rough range, not a quote" below), job brief with the 44 px "Copy job brief" button, questions, safe things, the Chat_Panel, the Job_Tracker, the booking section, the Results_Page_Notice with the Copy_Link_Button, and the Help_Section last. Order is read from `RESULTS_LAYOUT.phone`. The tracker, booking and notice are mounted by tasks 5.3 and 6.2 to 6.3 in their slots of this order.
     - Keep all safety text and no do-it-yourself steps for gas or electrical work.
     - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.10, 4.11, 4.12_
 
-  - [ ] 5.2 Add the Urgency_Meter
+  - [x] 5.2 Add the Urgency_Meter
     - Create `src/lib/jobs/urgencyMeter.ts` (`URGENCY_METER_STEPS`, `currentMeterIndex`) and `src/components/results/UrgencyMeter.tsx`: four steps, the Urgency_Badge on the current one, `aria-current="step"`, a visible mark and the text label on every step.
     - Mount it in `NormalResult` above the title, never in the emergency branch. In the Haunted theme keep the plain wording and badge colours.
     - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5, 7.6_
 
-  - [ ] 5.3 Add the Copy_Link_Button and notice
+  - [x] 5.3 Add the Copy_Link_Button and notice
     - Create `src/components/results/CopyLinkButton.tsx`: 44 px high, accessible name "Copy link to this page", copies the current page address, shows "Link copied" in an `aria-live="polite"` element for at least 2 seconds, and on failure shows the Copy_Fallback_Box with the address selected (reuse the pattern in `JobBrief.tsx`).
     - Place it beside the Results_Page_Notice with the exact text from `chat-and-help`. Keep "Start a new inspection" above the Help_Section as before. Render none of this on an Emergency_Page.
     - _Requirements: 4.5, 4.6, 4.7, 4.8, 4.9_
 
-  - [ ] 5.4 Make the emergency page a plain single column
+  - [x] 5.4 Make the emergency page a plain single column
     - In the emergency branch, render inside `main` only: Emergency_Banner, the reason sentence, the Emergency badge, the `h1` "Possible emergency" and "Start a new inspection" (which goes to the Home_Page). Keep the banner style (`#B42318`, white text, 16 px corners, 19 px semi-bold, alert role, warning icon, no `haunted:` class). No side panel at any width. Always Normal theme.
     - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 17.11_
 
-  - [ ] 5.5 Add the result desktop columns
+  - [x] 5.5 Add the result desktop columns
     - At 1024 px and wider, use `RESULTS_LAYOUT`: the left column holds the meter, title, "Who to call", cost, job brief, questions, safe things and the Chat_Panel. The right column holds the Job_Tracker, the booking section and the notice with the Copy_Link_Button, as a Sticky_Panel using `STICKY_PANEL` through the shared `useStickyPanel` hook from task 4.6 (sticky only when the panel's current height plus the top offset fits in the window height, otherwise it scrolls with the page, is shown whole and has no inner scroll box). The DOM lists the left column, then the right column, then the Help_Section, which is the phone order. Use no CSS reordering. "Start a new inspection" sits above both columns and the Help_Section runs full width below. Use a 1120 px centred column. No horizontal scroll from 1024 px to 1920 px.
     - _Requirements: 17.7, 17.8, 17.9, 17.10, 17.12, 17.13_
 
-  - [ ] 5.6 Update the Normal_Baseline_Test for the result page
+  - [x] 5.6 Update the Normal_Baseline_Test for the result page
     - Update `normalBaseline.test.ts` for the changed result components, listing each class per file in the top comment.
     - _Requirements: 1.9, 15.2_
 
-  - [ ] 5.7 Add result page rows to the Contrast_Registry
+  - [x] 5.7 Add result page rows to the Contrast_Registry
     - Add rows for the Urgency_Meter steps, the confidence bar, the cost card, the Copy_Link_Button and "Link copied" text, in both themes.
     - _Requirements: 14.1, 14.2_
 
@@ -250,35 +250,35 @@ Rules that apply to every task:
     - New file `src/lib/jobs/urgencyMeter.property.test.ts`.
     - **Validates: Requirements 7.3, 7.7**
 
-  - [ ] 5.9 Write unit tests for the result page
+  - [x] 5.9 Write unit tests for the result page
     - Section order from `RESULTS_LAYOUT` (phone order ends: safe things, chat, tracker, booking, notice with copy link, help; back-link + left + right + help equals phone; the rendered DOM follows it). The four meter labels and the visible label. Copy_Link_Button copied text, "Link copied" for at least 2 seconds with fake timers, fallback box on rejection. No copy button, notice, tracker, meter, chat or help section on an Emergency_Page. Emergency page content and order.
     - _Requirements: 4.5, 4.6, 4.9, 5.1, 5.2, 15.4, 15.6, 15.9_
 
-  - [ ] 5.10 Verify task 5
+  - [x] 5.10 Verify task 5
     - Run `next lint`, `tsc --noEmit` and `vitest --run`.
     - _Requirements: 15.12_
 
-- [ ] 6. Booking and tracker
-  - [ ] 6.1 Add the tracker view mapper
+- [x] 6. Booking and tracker
+  - [x] 6.1 Add the tracker view mapper
     - Create `src/lib/jobs/trackerView.ts` with `TRACKER_STEPS`, the `TrackerView` type and the pure `trackerViewFromStatus(status, declineReason?)`. Map `new` and `info_requested` to "Tradesperson reviewing", `accepted` to "Pick a time", `booked` to "Booked" and `declined` to the end state.
     - _Requirements: 6.1, 6.3, 6.4, 6.5, 6.6, 6.11_
 
-  - [ ] 6.2 Add the Job_Tracker to the result page
+  - [x] 6.2 Add the Job_Tracker to the result page
     - Create `src/components/results/JobTracker.tsx`: the four steps with a visible mark and "Current step" text, the end state for `declined` (text "This tradesperson can't take your job right now", the reason if any, the Status_Safety_Line), the `role="status"` text from `HOMEOWNER_STATUS_TEXT`, "Updates every 30 seconds." and a 44 px Refresh button. It uses the polling object that `StatusPanelBody` already uses, so the interval, single request, tab-hidden pause and terminal stop do not change.
     - Mount it from `NormalResult` only, so no tracker and no status request appear on an Emergency_Page. Place it in the right column on desktop.
     - _Requirements: 6.1, 6.2, 6.6, 6.7, 6.8, 6.9, 6.10_
 
-  - [ ] 6.3 Restyle the booking section
+  - [x] 6.3 Restyle the booking section
     - Show, while `accepted`, the heading "A tradesperson can take your job. Pick a time that suits you." and the legend "Offered start times". Show each slot, in ascending order, as a Booking_Card radio of at least 60 px with the day, the time and zone name, and a `<time dateTime>` in UTC. Selected cards get a 2 px accent border and a visible mark. "Confirm this time" is disabled until one is selected and uses the existing booking route and emergency override handling.
     - While `booked`, show "Your booking is confirmed. The tradesperson will arrive <day and time>." with a `<time>` element and the Status_Safety_Line. Show no cards for `new`, `info_requested`, `declined` or `emergency`.
     - Place the booking section after the Job_Tracker, which follows the Chat_Panel, with the notice and Copy_Link_Button, then the Help_Section, after it.
     - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7, 8.9, 8.10_
 
-  - [ ] 6.4 Update the Normal_Baseline_Test for the tracker and booking
+  - [x] 6.4 Update the Normal_Baseline_Test for the tracker and booking
     - Update `normalBaseline.test.ts` for `JobTracker.tsx` and the booking components, listing each class per file in the top comment.
     - _Requirements: 1.9, 15.2_
 
-  - [ ] 6.5 Add tracker and booking rows to the Contrast_Registry
+  - [x] 6.5 Add tracker and booking rows to the Contrast_Registry
     - Add rows for the tracker done, current and upcoming states, the end state, the Booking_Card border and selected state, in both themes.
     - _Requirements: 14.1, 14.2_
 
@@ -291,7 +291,7 @@ Rules that apply to every task:
     - Current step for each status, the end state for `declined`, status text, "Updates every 30 seconds.", Refresh, no tracker or status request on an Emergency_Page. Booking card structure, selection mark, disabled and enabled Confirm button, booked text, no booking UI for the other statuses.
     - _Requirements: 6.2, 6.7, 6.10, 8.2, 8.3, 8.4, 8.6, 8.9, 15.3_
 
-  - [ ] 6.8 Verify task 6
+  - [x] 6.8 Verify task 6
     - Run `next lint`, `tsc --noEmit` and `vitest --run`. Existing polling tests must pass unchanged.
     - _Requirements: 6.8, 15.12_
 

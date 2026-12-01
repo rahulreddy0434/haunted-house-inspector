@@ -60,7 +60,7 @@ describe('JobBrief', () => {
       setClipboard({ writeText });
       render(<JobBrief jobBrief={BRIEF} urgency="soon" />);
 
-      expect(screen.getByRole('button').textContent).toBe('Copy');
+      expect(screen.getByRole('button').textContent).toBe('Copy job brief');
       await clickCopy();
 
       expect(writeText).toHaveBeenCalledTimes(1);
@@ -75,7 +75,7 @@ describe('JobBrief', () => {
 
       await advance(COPIED_DURATION_MS - 2000);
       expect(screen.queryByText('Copied!')).toBeNull();
-      expect(screen.getByRole('button').textContent).toBe('Copy');
+      expect(screen.getByRole('button').textContent).toBe('Copy job brief');
     });
 
     it('a second click while "Copied!" is shown restarts the timer', async () => {

@@ -106,7 +106,8 @@ describe('Results page live updates', () => {
     document.body.appendChild(holder);
     const snapshot = () => ({
       statusText: holder.querySelector('[aria-label="Job status"] [role="status"]')?.textContent ?? '',
-      pickATime: holder.textContent?.includes('Pick a time') ?? false,
+      // The tracker always lists a "Pick a time" step, so look for the slot controls instead.
+      pickATime: holder.querySelector('input[type="radio"]') !== null,
       chat: hasChatPanel(holder),
     });
     render(

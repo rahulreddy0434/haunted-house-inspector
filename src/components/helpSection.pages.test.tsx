@@ -98,7 +98,7 @@ describe('Help_Section placement (real timers)', () => {
     });
     const normal = render(<ResultsView id={ID} />);
     expect(helpCount()).toBe(0); // loading
-    await screen.findByText('Your inspection result');
+    await screen.findByText('A dripping pipe under the sink.');
     expect(helpCount()).toBe(1);
     normal.unmount();
     sessionStorage.clear(); // the result is cached per session

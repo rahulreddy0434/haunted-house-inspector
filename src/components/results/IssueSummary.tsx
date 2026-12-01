@@ -11,9 +11,9 @@ export interface IssueSummaryProps {
 }
 
 const HEADING =
-  "text-sm font-semibold uppercase tracking-wide text-slate-600 haunted:text-haunted-muted";
-const BODY = "text-base text-slate-900 haunted:text-haunted-text";
-const LIST = "mt-1 list-disc space-y-1 pl-5 text-base text-slate-900 haunted:text-haunted-text";
+  "text-sm font-semibold uppercase tracking-wide text-normal-muted haunted:text-haunted-muted";
+const BODY = "text-base text-normal-text haunted:text-haunted-text";
+const LIST = "mt-1 list-disc space-y-1 pl-5 text-base text-normal-text haunted:text-haunted-text";
 
 export function IssueSummary({
   likelyIssue,
@@ -30,7 +30,7 @@ export function IssueSummary({
       as="section"
       tone="bare"
       aria-label="Issue summary"
-      className="space-y-4 rounded-lg border border-slate-300 bg-white p-4 haunted:border-haunted-border haunted:bg-haunted-surface"
+      className="space-y-4 rounded-lg border border-normal-card-border bg-normal-card p-4 haunted:border-haunted-border haunted:bg-haunted-surface"
     >
       <div>
         <h2 className={HEADING}>Likely issue</h2>

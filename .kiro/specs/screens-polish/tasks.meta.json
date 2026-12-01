@@ -505,6 +505,205 @@
         "chatSessionId": "sess_6b0d7e25-daf9-41f4-917f-4545f5814234",
         "timestamp": 1795650391416
       }
+    ],
+    "5.1 Rebuild the result sections in the mockup order": [
+      {
+        "executionId": "c4b89b56-744a-4aba-a04e-ee820f6126af",
+        "chatSessionId": "sess_6b0d7e25-daf9-41f4-917f-4545f5814234",
+        "timestamp": 1796130350028
+      },
+      {
+        "executionId": "c4b89b56-744a-4aba-a04e-ee820f6126af",
+        "chatSessionId": "sess_6b0d7e25-daf9-41f4-917f-4545f5814234",
+        "timestamp": 1796130599113
+      }
+    ],
+    "6.1 Add the tracker view mapper": [
+      {
+        "executionId": "c4b89b56-744a-4aba-a04e-ee820f6126af",
+        "chatSessionId": "sess_6b0d7e25-daf9-41f4-917f-4545f5814234",
+        "timestamp": 1796130350217
+      },
+      {
+        "executionId": "c4b89b56-744a-4aba-a04e-ee820f6126af",
+        "chatSessionId": "sess_6b0d7e25-daf9-41f4-917f-4545f5814234",
+        "timestamp": 1796130599285
+      }
+    ],
+    "5.2 Add the Urgency_Meter": [
+      {
+        "executionId": "c4b89b56-744a-4aba-a04e-ee820f6126af",
+        "chatSessionId": "sess_6b0d7e25-daf9-41f4-917f-4545f5814234",
+        "timestamp": 1796130605014
+      },
+      {
+        "executionId": "71985b21-b0f9-48f2-8365-54a350026593",
+        "chatSessionId": "sess_6b0d7e25-daf9-41f4-917f-4545f5814234",
+        "timestamp": 1796131766143
+      }
+    ],
+    "6.3 Restyle the booking section": [
+      {
+        "executionId": "c4b89b56-744a-4aba-a04e-ee820f6126af",
+        "chatSessionId": "sess_6b0d7e25-daf9-41f4-917f-4545f5814234",
+        "timestamp": 1796130605181
+      },
+      {
+        "executionId": "71985b21-b0f9-48f2-8365-54a350026593",
+        "chatSessionId": "sess_6b0d7e25-daf9-41f4-917f-4545f5814234",
+        "timestamp": 1796131766347
+      },
+      {
+        "executionId": "71985b21-b0f9-48f2-8365-54a350026593",
+        "chatSessionId": "sess_6b0d7e25-daf9-41f4-917f-4545f5814234",
+        "timestamp": 1796131880880
+      },
+      {
+        "executionId": "71985b21-b0f9-48f2-8365-54a350026593",
+        "chatSessionId": "sess_6b0d7e25-daf9-41f4-917f-4545f5814234",
+        "timestamp": 1796132030392
+      }
+    ],
+    "5.3 Add the Copy_Link_Button and notice": [
+      {
+        "executionId": "71985b21-b0f9-48f2-8365-54a350026593",
+        "chatSessionId": "sess_6b0d7e25-daf9-41f4-917f-4545f5814234",
+        "timestamp": 1796131766469
+      },
+      {
+        "executionId": "71985b21-b0f9-48f2-8365-54a350026593",
+        "chatSessionId": "sess_6b0d7e25-daf9-41f4-917f-4545f5814234",
+        "timestamp": 1796132031365
+      }
+    ],
+    "6.2 Add the Job_Tracker to the result page": [
+      {
+        "executionId": "71985b21-b0f9-48f2-8365-54a350026593",
+        "chatSessionId": "sess_6b0d7e25-daf9-41f4-917f-4545f5814234",
+        "timestamp": 1796132032340
+      },
+      {
+        "executionId": "71985b21-b0f9-48f2-8365-54a350026593",
+        "chatSessionId": "sess_6b0d7e25-daf9-41f4-917f-4545f5814234",
+        "timestamp": 1796132223194
+      }
+    ],
+    "5.4 Make the emergency page a plain single column": [
+      {
+        "executionId": "71985b21-b0f9-48f2-8365-54a350026593",
+        "chatSessionId": "sess_6b0d7e25-daf9-41f4-917f-4545f5814234",
+        "timestamp": 1796132223363
+      },
+      {
+        "executionId": "d014dd54-d724-4b39-86a6-cbcd6beeee40",
+        "chatSessionId": "sess_6b0d7e25-daf9-41f4-917f-4545f5814234",
+        "timestamp": 1796133549138
+      }
+    ],
+    "5.5 Add the result desktop columns": [
+      {
+        "executionId": "d014dd54-d724-4b39-86a6-cbcd6beeee40",
+        "chatSessionId": "sess_6b0d7e25-daf9-41f4-917f-4545f5814234",
+        "timestamp": 1796133549712
+      },
+      {
+        "executionId": "d014dd54-d724-4b39-86a6-cbcd6beeee40",
+        "chatSessionId": "sess_6b0d7e25-daf9-41f4-917f-4545f5814234",
+        "timestamp": 1796133747006
+      }
+    ],
+    "5.6 Update the Normal_Baseline_Test for the result page": [
+      {
+        "executionId": "d014dd54-d724-4b39-86a6-cbcd6beeee40",
+        "chatSessionId": "sess_6b0d7e25-daf9-41f4-917f-4545f5814234",
+        "timestamp": 1796133747547
+      },
+      {
+        "executionId": "d014dd54-d724-4b39-86a6-cbcd6beeee40",
+        "chatSessionId": "sess_6b0d7e25-daf9-41f4-917f-4545f5814234",
+        "timestamp": 1796133856243
+      }
+    ],
+    "5.7 Add result page rows to the Contrast_Registry": [
+      {
+        "executionId": "d014dd54-d724-4b39-86a6-cbcd6beeee40",
+        "chatSessionId": "sess_6b0d7e25-daf9-41f4-917f-4545f5814234",
+        "timestamp": 1796133754484
+      },
+      {
+        "executionId": "d014dd54-d724-4b39-86a6-cbcd6beeee40",
+        "chatSessionId": "sess_6b0d7e25-daf9-41f4-917f-4545f5814234",
+        "timestamp": 1796133856543
+      }
+    ],
+    "5.9 Write unit tests for the result page": [
+      {
+        "executionId": "d014dd54-d724-4b39-86a6-cbcd6beeee40",
+        "chatSessionId": "sess_6b0d7e25-daf9-41f4-917f-4545f5814234",
+        "timestamp": 1796133754629
+      },
+      {
+        "executionId": "d014dd54-d724-4b39-86a6-cbcd6beeee40",
+        "chatSessionId": "sess_6b0d7e25-daf9-41f4-917f-4545f5814234",
+        "timestamp": 1796133856745
+      }
+    ],
+    "6.4 Update the Normal_Baseline_Test for the tracker and booking": [
+      {
+        "executionId": "d014dd54-d724-4b39-86a6-cbcd6beeee40",
+        "chatSessionId": "sess_6b0d7e25-daf9-41f4-917f-4545f5814234",
+        "timestamp": 1796133860961
+      }
+    ],
+    "6.5 Add tracker and booking rows to the Contrast_Registry": [
+      {
+        "executionId": "d014dd54-d724-4b39-86a6-cbcd6beeee40",
+        "chatSessionId": "sess_6b0d7e25-daf9-41f4-917f-4545f5814234",
+        "timestamp": 1796133861096
+      }
+    ],
+    "5.10 Verify task 5": [
+      {
+        "executionId": "d014dd54-d724-4b39-86a6-cbcd6beeee40",
+        "chatSessionId": "sess_6b0d7e25-daf9-41f4-917f-4545f5814234",
+        "timestamp": 1796133861219
+      },
+      {
+        "executionId": "d014dd54-d724-4b39-86a6-cbcd6beeee40",
+        "chatSessionId": "sess_6b0d7e25-daf9-41f4-917f-4545f5814234",
+        "timestamp": 1796134128375
+      },
+      {
+        "executionId": "a51a7ab2-83ad-4b8a-acb2-76a9c9474f5f",
+        "chatSessionId": "sess_6b0d7e25-daf9-41f4-917f-4545f5814234",
+        "timestamp": 1796134522056
+      },
+      {
+        "executionId": "a51a7ab2-83ad-4b8a-acb2-76a9c9474f5f",
+        "chatSessionId": "sess_6b0d7e25-daf9-41f4-917f-4545f5814234",
+        "timestamp": 1796135258017
+      }
+    ],
+    "5. Result page, with the desktop columns": [
+      {
+        "executionId": "d014dd54-d724-4b39-86a6-cbcd6beeee40",
+        "chatSessionId": "sess_6b0d7e25-daf9-41f4-917f-4545f5814234",
+        "timestamp": 1796134128486
+      }
+    ],
+    "6.8 Verify task 6": [
+      {
+        "executionId": "d014dd54-d724-4b39-86a6-cbcd6beeee40",
+        "chatSessionId": "sess_6b0d7e25-daf9-41f4-917f-4545f5814234",
+        "timestamp": 1796134128668
+      }
+    ],
+    "6. Booking and tracker": [
+      {
+        "executionId": "d014dd54-d724-4b39-86a6-cbcd6beeee40",
+        "chatSessionId": "sess_6b0d7e25-daf9-41f4-917f-4545f5814234",
+        "timestamp": 1796134128766
+      }
     ]
   }
 }

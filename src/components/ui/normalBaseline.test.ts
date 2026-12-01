@@ -1,8 +1,7 @@
 /*
  * screens-polish task 1.3 (Requirements 1.9, 15.2): deliberate update after task 1.2.
  *
- * Test mechanics: COLOUR_CLASS now also recognises 
-ormal-* and adge-* token colours. Without
+ * Test mechanics: COLOUR_CLASS now also recognises normal-* and badge-* token colours. Without
  * that the new token classes would be invisible and the lock would be weaker, not stricter.
  * No other file's expectation changed.
  *
@@ -116,6 +115,124 @@ ormal-* and adge-* token colours. Without
  *   renamed (old -> new): bg-brand-50 -> bg-normal-card, border-brand-300 -> border-normal-muted,
  *     text-slate-900 -> text-normal-text, bg-brand-100 -> bg-normal-notice, border-brand-600 -> border-normal-accent,
  *     peer-focus-visible:outline-brand-900 -> peer-focus-visible:ring-normal-accent
+ *
+ * screens-polish tasks 5.6 and 6.4 (Requirements 1.9, 15.2): result-page components restyled in tasks 5 and 6.
+ * Expectations were edited to the new classes; nothing was loosened.
+ *
+ * results/ResultsView.tsx
+ *   added: bg-normal-accent, border-normal-accent-hover, focus-visible:ring-normal-accent,
+ *     hover:bg-normal-accent-hover, text-normal-text
+ *   unchanged: bg-blue-700, border-blue-800, focus-visible:ring-blue-600, hover:bg-blue-800, text-red-800,
+ *     text-slate-900, text-white (still present in the file)
+ *   removed: text-slate-700
+ *   renamed (old -> new): text-slate-700 -> text-normal-text (the h1 and muted text now use tokens)
+ *
+ * results/CostRange.tsx
+ *   removed: text-slate-700 (the muted text now comes from MUTED_TEXT in ui/styles.ts)
+ *   added: none
+ *
+ * results/JobBrief.tsx
+ *   removed: bg-blue-700, bg-white, border-blue-800, border-gray-300, hover:bg-blue-800, text-white
+ *     (the copy button now uses SECONDARY_BUTTON and the card uses a recipe)
+ *   added: none
+ *   unchanged: bg-gray-50, border-gray-500, focus-visible:ring-blue-600, text-gray-900, text-green-800, text-red-800
+ *
+ * results/SlotPicker.tsx
+ *   removed: accent-blue-700, focus-visible:ring-blue-600
+ *   added: bg-normal-card, border-normal-accent, border-normal-muted, text-normal-accent, text-normal-text
+ *   renamed (old -> new): accent-blue-700 -> accent-normal-accent,
+ *     focus-visible:ring-blue-600 -> focus-visible:ring-normal-accent
+ *
+ * results/BookingControls.tsx (new entry): locked: bg-badge-monitor-bg, bg-normal-notice,
+ *   border-badge-monitor-text, border-normal-notice-border, text-badge-monitor-text, text-normal-text
+ * results/EmergencyBanner.tsx (new entry): locked: bg-normal-emergency, text-white
+ *   (was bg-red-700, border-red-900, text-white before task 5)
+ * results/CopyLinkButton.tsx (new file): locked: bg-gray-50, border-gray-500, focus-visible:ring-blue-600,
+ *   text-gray-900, text-green-800, text-red-800
+ * results/JobTracker.tsx (new file): locked: bg-current, bg-normal-accent, bg-normal-card, border-normal-accent,
+ *   border-normal-muted, text-normal-accent, text-normal-card
+ * results/TradeConfidenceCard.tsx (new file): locked: bg-normal-accent, bg-normal-card, bg-normal-table-head,
+ *   border-normal-card-border, text-normal-text
+XX.tsx, results/UrgencyMeter.tsx (new files): locked: empty lists (no own colour classes)
+ *
+ * review follow-up, tasks 5 and 6: Booking_Card border, and raw colours moved to Normal tokens.
+ * Expectations were edited to the new classes; nothing was loosened.
+ *
+ * results/SlotPicker.tsx
+ *   unchanged list: the unselected card border is border-normal-muted (3:1 form-field border, same as the
+ *     FIELD recipe) instead of border-normal-notice-border. border-normal-accent (selected, 2 px) kept.
+ *
+ * results/ResultsView.tsx
+ *   removed: bg-blue-700, border-blue-800, focus-visible:ring-blue-600, hover:bg-blue-800, text-red-800,
+ *     text-slate-900, text-white
+ *   added: text-normal-card, text-normal-emergency
+ *   renamed (old -> new): bg-blue-700 -> bg-normal-accent, border-blue-800 -> border-normal-accent-hover,
+ *     focus-visible:ring-blue-600 -> focus-visible:ring-normal-accent, hover:bg-blue-800 ->
+ *     hover:bg-normal-accent-hover, text-red-800 -> text-normal-emergency, text-slate-900 -> text-normal-text,
+ *     text-white -> text-normal-card (both the LINK and EMERGENCY_LINK constants)
+ *
+ * results/IssueSummary.tsx
+ *   removed: bg-white, border-slate-300, text-slate-600, text-slate-900
+ *   added: bg-normal-card, border-normal-card-border, text-normal-muted, text-normal-text
+ *   renamed (old -> new): bg-white -> bg-normal-card, border-slate-300 -> border-normal-card-border,
+ *     text-slate-600 -> text-normal-muted, text-slate-900 -> text-normal-text
+ *
+ * results/JobBrief.tsx and results/CopyLinkButton.tsx (same changes in both)
+ *   removed: bg-gray-50, border-gray-500, focus-visible:ring-blue-600, text-gray-900, text-green-800, text-red-800
+ *   added: bg-normal-card, border-normal-muted, focus-visible:ring-normal-accent, text-badge-monitor-text,
+ *     text-normal-emergency, text-normal-text
+ *   renamed (old -> new): bg-gray-50 -> bg-normal-card, border-gray-500 -> border-normal-muted,
+ *     focus-visible:ring-blue-600 -> focus-visible:ring-normal-accent, text-gray-900 -> text-normal-text,
+ *     text-green-800 -> text-badge-monitor-text, text-red-800 -> text-normal-emergency
+ *
+ * results/UrgencyBadge.tsx
+ *   removed: bg-green-100, bg-orange-100, bg-red-100, bg-yellow-100, border-green-600, border-orange-600,
+ *     border-red-600, border-yellow-600, text-green-900, text-orange-900, text-red-900, text-yellow-900
+ *   added: bg-badge-{emergency,monitor,soon,urgent}-bg, border-badge-emergency-bg,
+ *     border-badge-{monitor,soon,urgent}-text, text-badge-{emergency,monitor,soon,urgent}-text
+ *   renamed (old -> new): red-100/red-900/red-600 -> badge-emergency-bg/-text/border-badge-emergency-bg;
+ *     orange-* -> badge-urgent-*; yellow-* -> badge-soon-*; green-* -> badge-monitor-*
+ *
+ * review follow-up, tasks 5 and 6: Booking_Card border, and raw colours moved to Normal tokens.
+ * Expectations were edited to the new classes; nothing was loosened. Also repaired the "task 1.3" comment
+ * above, where a newline and a backspace character had replaced the text "\n" and "\b".
+ *
+ * results/SlotPicker.tsx
+ *   list unchanged: the unselected card border is border-normal-muted (the 3:1 form-field border, same as
+ *     the FIELD recipe) instead of border-normal-notice-border; the selected border-normal-accent is kept.
+ *
+ * results/ResultsView.tsx
+ *   removed: bg-blue-700, border-blue-800, focus-visible:ring-blue-600, hover:bg-blue-800, text-red-800,
+ *     text-slate-900, text-white
+ *   added: text-normal-card, text-normal-emergency
+ *   renamed (old -> new): bg-blue-700 -> bg-normal-accent, border-blue-800 -> border-normal-accent-hover,
+ *     focus-visible:ring-blue-600 -> focus-visible:ring-normal-accent,
+ *     hover:bg-blue-800 -> hover:bg-normal-accent-hover, text-red-800 -> text-normal-emergency,
+ *     text-slate-900 -> text-normal-text, text-white -> text-normal-card (LINK and EMERGENCY_LINK)
+ *
+ * results/IssueSummary.tsx
+ *   removed: bg-white, border-slate-300, text-slate-600, text-slate-900
+ *   added: bg-normal-card, border-normal-card-border, text-normal-muted, text-normal-text
+ *   renamed (old -> new): bg-white -> bg-normal-card, border-slate-300 -> border-normal-card-border,
+ *     text-slate-600 -> text-normal-muted, text-slate-900 -> text-normal-text
+ *
+ * results/JobBrief.tsx and results/CopyLinkButton.tsx (same changes in both)
+ *   removed: bg-gray-50, border-gray-500, focus-visible:ring-blue-600, text-gray-900, text-green-800,
+ *     text-red-800
+ *   added: bg-normal-card, border-normal-muted, focus-visible:ring-normal-accent, text-badge-monitor-text,
+ *     text-normal-emergency, text-normal-text
+ *   renamed (old -> new): bg-gray-50 -> bg-normal-card, border-gray-500 -> border-normal-muted,
+ *     focus-visible:ring-blue-600 -> focus-visible:ring-normal-accent, text-gray-900 -> text-normal-text,
+ *     text-green-800 -> text-badge-monitor-text, text-red-800 -> text-normal-emergency
+ *
+ * results/UrgencyBadge.tsx
+ *   removed: bg-green-100, bg-orange-100, bg-red-100, bg-yellow-100, border-green-600, border-orange-600,
+ *     border-red-600, border-yellow-600, text-green-900, text-orange-900, text-red-900, text-yellow-900
+ *   added: bg-badge-emergency-bg, bg-badge-monitor-bg, bg-badge-soon-bg, bg-badge-urgent-bg,
+ *     border-badge-emergency-bg, border-badge-monitor-text, border-badge-soon-text, border-badge-urgent-text,
+ *     text-badge-emergency-text, text-badge-monitor-text, text-badge-soon-text, text-badge-urgent-text
+ *   renamed (old -> new): red-100 / red-900 / red-600 -> badge-emergency-bg / badge-emergency-text /
+ *     border-badge-emergency-bg; orange-* -> badge-urgent-*; yellow-* -> badge-soon-*; green-* -> badge-monitor-*
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -203,25 +320,46 @@ const BASELINE: Record<string, string[]> = {
     'text-gray-700', 'text-gray-800', 'text-gray-900',
   ],
   'results/ResultsView.tsx': [
-    'bg-blue-700', 'border-blue-800', 'focus-visible:ring-blue-600', 'hover:bg-blue-800',
-    'text-red-800', 'text-slate-700', 'text-slate-900', 'text-white',
+    'bg-normal-accent', 'border-normal-accent-hover', 'focus-visible:ring-normal-accent',
+    'hover:bg-normal-accent-hover', 'text-normal-card', 'text-normal-emergency', 'text-normal-text',
   ],
-  'results/IssueSummary.tsx': ['bg-white', 'border-slate-300', 'text-slate-600', 'text-slate-900'],
-  'results/CostRange.tsx': ['bg-normal-card', 'border-normal-card-border', 'text-normal-text', 'text-slate-700'],
+  'results/IssueSummary.tsx': ['bg-normal-card', 'border-normal-card-border', 'text-normal-muted', 'text-normal-text'],
+  'results/CostRange.tsx': ['bg-normal-card', 'border-normal-card-border', 'text-normal-text'],
   'results/JobBrief.tsx': [
-    'bg-blue-700', 'bg-gray-50', 'bg-white', 'border-blue-800', 'border-gray-300', 'border-gray-500',
-    'focus-visible:ring-blue-600', 'hover:bg-blue-800', 'text-gray-900', 'text-green-800',
-    'text-red-800', 'text-white',
+    'bg-normal-card', 'border-normal-muted', 'focus-visible:ring-normal-accent', 'text-badge-monitor-text',
+    'text-normal-emergency', 'text-normal-text',
+  ],
+  'results/CopyLinkButton.tsx': [
+    'bg-normal-card', 'border-normal-muted', 'focus-visible:ring-normal-accent', 'text-badge-monitor-text',
+    'text-normal-emergency', 'text-normal-text',
+  ],
+  'results/BookingControls.tsx': [
+    'bg-badge-monitor-bg', 'bg-normal-notice', 'border-badge-monitor-text', 'border-normal-notice-border',
+    'text-badge-monitor-text', 'text-normal-text',
+  ],
+  'results/EmergencyBanner.tsx': ['bg-normal-emergency', 'text-white'],
+  'results/JobTracker.tsx': [
+    'bg-current', 'bg-normal-accent', 'bg-normal-card', 'border-normal-accent', 'border-normal-muted',
+    'text-normal-accent', 'text-normal-card',
+  ],
+  'results/ListCard.tsx': [],
+  'results/UrgencyMeter.tsx': [],
+  'results/TradeConfidenceCard.tsx': [
+    'bg-normal-accent', 'bg-normal-card', 'bg-normal-table-head', 'border-normal-card-border', 'text-normal-text',
   ],
   'results/StatusPanel.tsx': [],
   'results/EmergencyReasonLine.tsx': ['text-normal-text'],
   'pro/ProEmergencyView.tsx': [],
   'results/ReplyBox.tsx': [],
-  'results/SlotPicker.tsx': ['accent-blue-700', 'focus-visible:ring-blue-600'],
+    'results/SlotPicker.tsx': [
+    'accent-normal-accent', 'bg-normal-card', 'border-normal-accent', 'border-normal-muted',
+    'focus-visible:ring-normal-accent', 'text-normal-accent', 'text-normal-text',
+  ],
   'results/UrgencyBadge.tsx': [
-    'bg-green-100', 'bg-orange-100', 'bg-red-100', 'bg-yellow-100', 'border-green-600',
-    'border-orange-600', 'border-red-600', 'border-yellow-600', 'text-green-900', 'text-orange-900',
-    'text-red-900', 'text-yellow-900',
+    'bg-badge-emergency-bg', 'bg-badge-monitor-bg', 'bg-badge-soon-bg', 'bg-badge-urgent-bg',
+    'border-badge-emergency-bg', 'border-badge-monitor-text', 'border-badge-soon-text',
+    'border-badge-urgent-text', 'text-badge-emergency-text', 'text-badge-monitor-text',
+    'text-badge-soon-text', 'text-badge-urgent-text',
   ],
   'pro/AccessCodeForm.tsx': [],
   'pro/JobListItem.tsx': ['focus-visible:ring-blue-600'],
