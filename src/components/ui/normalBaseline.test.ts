@@ -5,6 +5,10 @@
  * that the new token classes would be invisible and the lock would be weaker, not stricter.
  * No other file's expectation changed.
  *
+ * Task 8.8 review change: the copy button, confirmation and fallback box moved from results/JobBrief.tsx
+ * into the shared results/CopyBriefButton.tsx (used by the homeowner and Pro pages). The colour classes
+ * are unchanged; JobBrief.tsx now has none and CopyBriefButton.tsx carries them.
+ *
  * ui/styles.ts
  *   removed: bg-blue-700, bg-slate-50, bg-white, border-blue-800, border-gray-500, border-slate-300,
  *     border-slate-500, focus-visible:ring-blue-600, focus-visible:ring-brand-600, hover:bg-blue-800,
@@ -233,6 +237,45 @@ XX.tsx, results/UrgencyMeter.tsx (new files): locked: empty lists (no own colour
  *     text-badge-emergency-text, text-badge-monitor-text, text-badge-soon-text, text-badge-urgent-text
  *   renamed (old -> new): red-100 / red-900 / red-600 -> badge-emergency-bg / badge-emergency-text /
  *     border-badge-emergency-bg; orange-* -> badge-urgent-*; yellow-* -> badge-soon-*; green-* -> badge-monitor-*
+ *
+ * screens-polish tasks 7.3 and 8.5 (Requirements 1.9, 15.2): Pro list, table, detail and action components.
+ * Expectations were edited to the new classes; nothing was loosened.
+ * Task 7.4 follow-up: the unselected Filter_Chip border in FILTER_CHIP_COLORS (ui/styles.ts) changed from
+ * border-normal-card-border to border-normal-muted (3:1 against the page). The ui/styles.ts expectation below
+ * already lists both classes (CARD still uses the card border), so its set is unchanged.
+ *
+ * pro/JobListItem.tsx
+ *   removed: focus-visible:ring-blue-600
+ *   added: focus-visible:ring-normal-accent
+ *   renamed (old -> new): focus-visible:ring-blue-600 -> focus-visible:ring-normal-accent
+ *
+ * pro/JobList.tsx (new entry; was an empty list)
+ *   added: active:bg-normal-table-head, bg-normal-card, border-normal-accent, focus-visible:ring-normal-accent,
+ *     hover:bg-normal-page
+ *
+ * pro/JobTable.tsx (new file)
+ *   locked: bg-normal-card, bg-normal-emergency-row, bg-normal-table-head, border-normal-card-border,
+ *     focus-visible:ring-normal-accent, text-normal-text
+ *
+ * pro/JobSections.tsx (new file)
+ *   locked: bg-normal-card, border-normal-card-border, text-normal-text
+ *
+ * pro/PhotoGallery.tsx
+ *   removed: focus-visible:ring-blue-600
+ *   added: bg-normal-card, bg-normal-table-head, border-normal-card-border, focus-visible:ring-normal-accent,
+ *     text-normal-text
+ *   renamed (old -> new): focus-visible:ring-blue-600 -> focus-visible:ring-normal-accent
+ *
+ * pro/ActionPanel.tsx
+ *   removed: none
+ *   added: bg-normal-card-border, text-normal-text
+ *
+ * pro/JobDetail.tsx
+ *   removed: none
+ *   added: bg-normal-table-head, focus-visible:ring-normal-accent, text-normal-text
+ *
+ * pro/ProDashboard.tsx, pro/AcceptForm.tsx, pro/DeclineForm.tsx, pro/ProEmergencyView.tsx, pro/filterChips.ts (new)
+ *   unchanged: empty lists (no own colour classes; any raw colour class added later fails)
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -325,7 +368,8 @@ const BASELINE: Record<string, string[]> = {
   ],
   'results/IssueSummary.tsx': ['bg-normal-card', 'border-normal-card-border', 'text-normal-muted', 'text-normal-text'],
   'results/CostRange.tsx': ['bg-normal-card', 'border-normal-card-border', 'text-normal-text'],
-  'results/JobBrief.tsx': [
+  'results/JobBrief.tsx': [],
+  'results/CopyBriefButton.tsx': [
     'bg-normal-card', 'border-normal-muted', 'focus-visible:ring-normal-accent', 'text-badge-monitor-text',
     'text-normal-emergency', 'text-normal-text',
   ],
@@ -362,12 +406,25 @@ const BASELINE: Record<string, string[]> = {
     'text-badge-soon-text', 'text-badge-urgent-text',
   ],
   'pro/AccessCodeForm.tsx': [],
-  'pro/JobListItem.tsx': ['focus-visible:ring-blue-600'],
-  'pro/PhotoGallery.tsx': ['focus-visible:ring-blue-600'],
+  'pro/JobListItem.tsx': ['focus-visible:ring-normal-accent'],
+  'pro/JobList.tsx': [
+    'active:bg-normal-table-head', 'bg-normal-card', 'border-normal-accent', 'focus-visible:ring-normal-accent',
+    'hover:bg-normal-page',
+  ],
+  'pro/JobTable.tsx': [
+    'bg-normal-card', 'bg-normal-emergency-row', 'bg-normal-table-head', 'border-normal-card-border',
+    'focus-visible:ring-normal-accent', 'text-normal-text',
+  ],
+  'pro/JobSections.tsx': ['bg-normal-card', 'border-normal-card-border', 'text-normal-text'],
+  'pro/filterChips.ts': [],
+  'pro/PhotoGallery.tsx': [
+    'bg-normal-card', 'bg-normal-table-head', 'border-normal-card-border', 'focus-visible:ring-normal-accent',
+    'text-normal-text',
+  ],
   'pro/JobFacts.tsx': [],
-  'pro/ActionPanel.tsx': [],
+  'pro/ActionPanel.tsx': ['bg-normal-card-border', 'text-normal-text'],
   'pro/ProDashboard.tsx': [],
-  'pro/JobDetail.tsx': [],
+  'pro/JobDetail.tsx': ['bg-normal-table-head', 'focus-visible:ring-normal-accent', 'text-normal-text'],
   'pro/ProChrome.tsx': [],
   'pro/ProChromeContext.tsx': [],
   'ui/SiteHeader.tsx': [

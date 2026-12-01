@@ -3,33 +3,39 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AccessCodeForm } from '@/components/pro/AccessCodeForm';
-import { AcceptSection, DeclineSection } from '@/components/pro/ActionPanel';
+import { RespondPanel } from '@/components/pro/ActionPanel';
 import { ProChrome } from '@/components/pro/ProChrome';
-import { JobFacts } from '@/components/pro/JobFacts';
+import { AnswersSection, BriefSection, ConfidenceSection, TradeSection } from '@/components/pro/JobSections';
 import { PhotoGallery } from '@/components/pro/PhotoGallery';
 import { ProEmergencyView } from '@/components/pro/ProEmergencyView';
 import { UrgencyBadge } from '@/components/results/UrgencyBadge';
 import { Button } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
 import { ChatPanel } from '@/components/ui/chat/ChatPanel';
 import { HelpSection } from '@/components/ui/help/HelpSection';
 import { EmergencyScope } from '@/components/ui/haunted/EmergencyScope';
 import { StateText } from '@/components/ui/haunted/StateText';
+import { CostRange } from '@/components/results/CostRange';
 import { TimeText } from '@/components/ui/TimeText';
-import { BODY, ERROR_TEXT, HEADING, PAGE_TITLE, SECONDARY_BUTTON } from '@/components/ui/styles';
+import { ACCENT_TEXT, BODY, ERROR_TEXT, MUTED_TEXT, PAGE_TITLE, SECONDARY_BUTTON } from '@/components/ui/styles';
+import { useStickyPanel } from '@/hooks/useStickyPanel';
 import { useProActions } from '@/hooks/useProActions';
-import type { UseProActionsResult } from '@/hooks/useProActions';
 import { useProJob } from '@/hooks/useProJob';
 import { resetProSession } from '@/hooks/proSession';
+import { PRO_JOB_LAYOUT, type ProJobSectionId } from '@/lib/layout/sections';
 import { PRO_STATUS_LABEL, SESSION_ENDED_NOTICE } from '@/lib/jobs/copy';
-import type { ProJobDetailActive } from '@/types/job';
+import type { ReactNode } from 'react';
 
 export interface JobDetailProps {
   id: string;
 }
 
 const PAGE = 'mx-auto flex w-full max-w-2xl flex-col gap-4 p-6';
+// Loaded non-emergency job: a centred 1120 px column from lg. The emergency view keeps PAGE (one plain column).
+const JOB_PAGE = `${PAGE} lg:max-w-[1120px]`;
+const COLUMNS = 'grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-8';
+const COLUMN = 'flex min-w-0 flex-col gap-4';
 const LINK = `inline-block rounded-md px-4 py-2 text-sm font-semibold ${SECONDARY_BUTTON}`;
+const BACK_LINK = `flex min-h-[36px] items-center gap-1.5 self-start text-sm font-semibold no-underline focus:outline-none focus-visible:ring-2 focus-visible:ring-normal-accent focus-visible:ring-offset-2 haunted:focus-visible:ring-haunted-accent haunted:focus-visible:ring-offset-haunted-bg ${ACCENT_TEXT}`;
 const DISABLED_MESSAGE = "Tradesperson access isn't available right now.";
 
 function BackLink() {
@@ -40,59 +46,6 @@ function BackLink() {
       </Link>
     </div>
   );
-}
-
-function DeclineReason({ job }: { job: ProJobDetailActive }) {
-  if (job.status !== 'declined' || !job.declineReason) return null;
-  return (
-    <Card as="section" aria-label="Decline reason">
-      <h2 className={HEADING}>Reason you gave</h2>
-      <p className={`${BODY} whitespace-pre-wrap break-words`}>{job.declineReason}</p>
-    </Card>
-  );
-}
-
-function BookingControls({
-  job,
-  actions,
-}: {
-  job: ProJobDetailActive;
-  actions: UseProActionsResult;
-}) {
-  if (job.status === 'new' || job.status === 'info_requested') {
-    return <AcceptSection actions={actions} />;
-  }
-
-  if (job.status === 'accepted') {
-    const slots = [...(job.offeredSlots ?? [])].sort((a, b) => Date.parse(a) - Date.parse(b));
-    if (slots.length === 0) return null;
-    return (
-      <Card as="section" aria-label="Offered times">
-        <h2 className={HEADING}>Times you offered</h2>
-        <ul className={`mt-1 list-disc space-y-1 pl-5 ${BODY}`}>
-          {slots.map((slot) => (
-            <li key={slot}>
-              <TimeText iso={slot} />
-            </li>
-          ))}
-        </ul>
-      </Card>
-    );
-  }
-
-  if (job.status === 'booked') {
-    if (!job.bookedSlot) return null;
-    return (
-      <Card as="section" aria-label="Booked time">
-        <h2 className={HEADING}>Booked time</h2>
-        <p className={BODY}>
-          <TimeText iso={job.bookedSlot} />
-        </p>
-      </Card>
-    );
-  }
-
-  return null;
 }
 
 export function JobDetail({ id }: JobDetailProps) {
@@ -246,19 +199,11 @@ export function JobDetail({ id }: JobDetailProps) {
     );
   }
 
-  return (
-    <div className={PAGE}>
-      {chrome}
-      <BackLink />
-      <h1 className={`${PAGE_TITLE} break-words`}>Job details</h1>
-      <div>
-        <UrgencyBadge urgency={job.urgency} />
-      </div>
-      <p ref={statusRef} role="status" tabIndex={-1} className={`${BODY} font-semibold`}>
-        {PRO_STATUS_LABEL[job.status]}
-      </p>
-      <JobFacts job={job} />
-      <PhotoGallery photos={job.photos} />
+  const sections: Record<ProJobSectionId, ReactNode> = {
+    'job-brief': <BriefSection job={job} />,
+    photos: job.photos.length > 0 ? <PhotoGallery photos={job.photos} /> : null,
+    answers: <AnswersSection job={job} />,
+    chat: (
       <ChatPanel
         side="tradesperson"
         jobId={job.id}
@@ -267,13 +212,88 @@ export function JobDetail({ id }: JobDetailProps) {
         onEmergency={handleEmergency}
         onUnauthorized={handleUnauthorized}
       />
-      {job.status === 'new' || job.status === 'info_requested' ? (
-        <DeclineSection actions={actions} />
-      ) : (
-        <DeclineReason job={job} />
-      )}
-      <BookingControls job={job} actions={actions} />
-      <HelpSection page="/pro/jobs" jobId={id} />
+    ),
+    trade: <TradeSection job={job} />,
+    'likely-cost': (
+      <CostRange
+        costRangeLow={job.costRangeLow}
+        costRangeHigh={job.costRangeHigh}
+        urgency={job.urgency}
+      />
+    ),
+    'ai-confidence': <ConfidenceSection job={job} />,
+    'respond-panel':
+      job.status === 'declined' && !job.declineReason ? null : (
+        <RespondPanel job={job} actions={actions} />
+      ),
+    help: <HelpSection page="/pro/jobs" jobId={id} />,
+  };
+
+  return (
+    <div className={JOB_PAGE}>
+      {chrome}
+      <Link href="/pro" className={BACK_LINK}>
+        <svg
+          aria-hidden="true"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M15 18l-6-6 6-6" />
+        </svg>
+        All jobs
+      </Link>
+      <div className="flex flex-col gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
+          <UrgencyBadge urgency={job.urgency} />
+          <p
+            ref={statusRef}
+            role="status"
+            tabIndex={-1}
+            className="inline-flex items-center rounded-full bg-normal-table-head px-2.5 py-1 text-xs font-bold text-normal-text focus:outline-none focus-visible:ring-2 focus-visible:ring-normal-accent focus-visible:ring-offset-2 haunted:bg-haunted-field haunted:text-haunted-text haunted:focus-visible:ring-haunted-accent haunted:focus-visible:ring-offset-haunted-bg"
+          >
+            {`Status: ${PRO_STATUS_LABEL[job.status]}`}
+          </p>
+        </div>
+        <h1 className="break-words text-[28px] font-bold leading-[34px] tracking-[-0.4px] text-normal-text haunted:text-haunted-accent">
+          {job.likelyIssue}
+        </h1>
+        <p className={`text-sm ${MUTED_TEXT}`}>
+          Received <TimeText iso={job.createdAt} />
+        </p>
+      </div>
+      <JobColumns sections={sections} />
     </div>
+  );
+}
+
+/**
+ * Left column, right column (the Sticky_Panel), then the Help_Section: the phone order of
+ * PRO_JOB_LAYOUT at every width, with no CSS reordering. Mounted only for a loaded job so the
+ * sticky panel element stays mounted while useStickyPanel measures it.
+ */
+function JobColumns({ sections }: { sections: Record<ProJobSectionId, ReactNode> }) {
+  const sticky = useStickyPanel<HTMLDivElement>();
+  const slot = (section: ProJobSectionId) =>
+    sections[section] == null ? null : (
+      <div key={section} data-section={section} className="min-w-0">
+        {sections[section]}
+      </div>
+    );
+  return (
+    <>
+      <div className={COLUMNS}>
+        <div className={COLUMN}>{PRO_JOB_LAYOUT.desktop.left.map(slot)}</div>
+        <div ref={sticky.ref} className={[COLUMN, sticky.className].filter(Boolean).join(' ')}>
+          {PRO_JOB_LAYOUT.desktop.right.map(slot)}
+        </div>
+      </div>
+      {slot('help')}
+    </>
   );
 }

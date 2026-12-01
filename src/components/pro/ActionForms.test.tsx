@@ -2,10 +2,10 @@
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react';
-import { ActionPanel } from '@/components/pro/ActionPanel';
+import { ActionPanel, RespondPanel } from '@/components/pro/ActionPanel';
 import { AcceptForm } from '@/components/pro/AcceptForm';
 import { DeclineForm } from '@/components/pro/DeclineForm';
-import type { JobStatus } from '@/types/job';
+import type { JobStatus, ProJobDetailActive } from '@/types/job';
 
 const ID = 'job-123';
 
@@ -62,21 +62,53 @@ afterEach(() => {
 describe('ActionPanel controls per status', () => {
   it('new shows accept and decline only (questions go through the chat)', () => {
     renderPanel('new');
-    expect(screen.getByRole('button', { name: 'Accept job' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Accept and offer these times' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Decline job' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Send question' })).toBeNull();
   });
 
   it('info_requested shows accept and decline only', () => {
     renderPanel('info_requested');
-    expect(screen.getByRole('button', { name: 'Accept job' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Accept and offer these times' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Decline job' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Send question' })).toBeNull();
+  });
+
+  it('shows the heading, decline control first and accept control last', () => {
+    renderPanel('new');
+    expect(screen.getByRole('heading', { name: 'Respond to this job' })).toBeTruthy();
+    expect(screen.getByRole('group', { name: 'Accept and offer times' })).toBeTruthy();
+    const decline = screen.getByRole('button', { name: 'Decline job' });
+    const accept = screen.getByRole('button', { name: 'Accept and offer these times' });
+    expect(decline.compareDocumentPosition(accept) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.queryByText('Ask the homeowner a question')).toBeNull();
   });
 
   it.each(['accepted', 'declined', 'booked', 'emergency'] as const)('%s renders nothing', (status) => {
     const { container } = renderPanel(status);
     expect(container.innerHTML).toBe('');
+  });
+});
+
+describe('RespondPanel summaries', () => {
+  const base = { id: ID } as unknown as ProJobDetailActive;
+  const actions = { pending: false, message: null, failedPath: null, send: vi.fn() };
+
+  it('shows offered slots, booked slot and decline reason under the heading', () => {
+    const slot = '2030-02-01T09:00:00.000Z';
+    const { rerender } = render(
+      <RespondPanel job={{ ...base, status: 'accepted', offeredSlots: [slot] }} actions={actions} />,
+    );
+    expect(screen.getByRole('heading', { name: 'Respond to this job' })).toBeTruthy();
+    expect(screen.getByText('Times you offered')).toBeTruthy();
+    expect(document.querySelectorAll('time').length).toBe(1);
+    rerender(<RespondPanel job={{ ...base, status: 'booked', bookedSlot: slot }} actions={actions} />);
+    expect(screen.getByText('Booked time')).toBeTruthy();
+    rerender(
+      <RespondPanel job={{ ...base, status: 'declined', declineReason: 'Too far' }} actions={actions} />,
+    );
+    expect(screen.getByText('Too far')).toBeTruthy();
+    expect(screen.queryByRole('button')).toBeNull();
   });
 });
 
@@ -92,7 +124,7 @@ describe('AcceptForm', () => {
     renderPanel('new');
     fireEvent.change(first(), { target: { value: '2026-11-20T09:00' } });
     fireEvent.change(screen.getByLabelText('Third time'), { target: { value: '2026-11-22T14:30' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Accept job' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Accept and offer these times' }));
     await waitFor(() => expect(onDone).toHaveBeenCalledWith('accepted'));
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe(`/api/pro/jobs/${ID}/accept`);
@@ -134,7 +166,7 @@ describe('ActionPanel requests', () => {
     );
     renderPanel('new');
     fireEvent.change(first(), { target: { value: '2026-11-20T09:00' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Accept job' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Accept and offer these times' }));
     await waitFor(() => expect(first().disabled).toBe(true));
     const controls = document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLButtonElement>(
       'input, textarea, button',
@@ -168,13 +200,13 @@ describe('ActionPanel requests', () => {
     renderPanel('new');
     fireEvent.change(first(), { target: { value: '2026-11-20T09:00' } });
     fireEvent.change(declineBox(), { target: { value: 'keep me' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Accept job' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Accept and offer these times' }));
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toBe('Boom from server');
     expect(first().value).toBe('2026-11-20T09:00');
     expect(declineBox().value).toBe('keep me');
     await waitFor(() => expect(first().disabled).toBe(false));
-    expect((screen.getByRole('button', { name: 'Accept job' }) as HTMLButtonElement).disabled).toBe(false);
+    expect((screen.getByRole('button', { name: 'Accept and offer these times' }) as HTMLButtonElement).disabled).toBe(false);
     expect(onDone).not.toHaveBeenCalled();
   });
 
@@ -182,7 +214,7 @@ describe('ActionPanel requests', () => {
     fetchMock.mockRejectedValueOnce(new TypeError('failed'));
     renderPanel('new');
     fireEvent.change(first(), { target: { value: '2026-11-20T09:00' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Accept job' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Accept and offer these times' }));
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toBe("We couldn't reach the server. Please try again.");
   });

@@ -67,7 +67,7 @@ afterEach(() => {
 });
 
 function card(name: string): HTMLElement {
-  return screen.getByRole('region', { name });
+  return screen.getByRole('form', { name });
 }
 
 describe('JobDetail action errors', () => {
@@ -80,27 +80,30 @@ describe('JobDetail action errors', () => {
     expect(alert.textContent).toBe('Decline failed.');
     expect(screen.getAllByRole('alert')).toHaveLength(1);
 
-    const decline = card("Can't take this job?");
-    expect(decline.contains(alert)).toBe(true);
+    // The error sits after the decline form and before the accept form in the Respond_Panel.
+    const decline = card('Decline this job');
     expect(within(decline).getByRole('button', { name: 'Decline job' })).toBeTruthy();
-    expect(card('Accept and offer times').contains(alert)).toBe(false);
+    const accept = card('Accept this job');
+    expect(decline.compareDocumentPosition(alert) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(accept.compareDocumentPosition(alert) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
   });
 
   it('shows an accept failure inside the accept card only', async () => {
     const user = userEvent.setup();
     render(<JobDetail id={ID} />);
-    await screen.findByRole('button', { name: 'Accept job' });
-    const accept = card('Accept and offer times');
+    await screen.findByRole('button', { name: 'Accept and offer these times' });
+    const accept = card('Accept this job');
     fireEvent.change(within(accept).getByLabelText('First time you can start'), {
       target: { value: '2030-02-01T09:00' },
     });
-    await user.click(within(accept).getByRole('button', { name: 'Accept job' }));
+    await user.click(within(accept).getByRole('button', { name: 'Accept and offer these times' }));
 
     const alert = await screen.findByRole('alert');
     await waitFor(() => expect(alert.textContent).toBe('Accept failed.'));
     expect(screen.getAllByRole('alert')).toHaveLength(1);
 
-    expect(accept.contains(alert)).toBe(true);
-    expect(card("Can't take this job?").contains(alert)).toBe(false);
+    // The error sits after the accept form, not between the decline form and the accept form.
+    expect(accept.compareDocumentPosition(alert) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(card('Decline this job').compareDocumentPosition(alert) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });

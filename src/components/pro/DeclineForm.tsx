@@ -35,7 +35,7 @@ export function DeclineForm({ pending, onSubmit }: DeclineFormProps) {
         error={tooLong ? `Please keep the reason to ${DECLINE_REASON_LIMIT} characters or fewer.` : null}
         disabled={pending}
       />
-      <Button type="submit" variant="secondary" disabled={pending || tooLong}>
+      <Button type="submit" variant="secondary" className="w-full" disabled={pending || tooLong}>
         Decline job
       </Button>
     </form>

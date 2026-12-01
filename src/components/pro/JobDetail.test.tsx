@@ -108,14 +108,14 @@ function jobGets(): number {
 }
 
 describe('JobDetail active jobs', () => {
-  it('puts "Back to jobs" (to /pro) first and shows the status label in role="status"', async () => {
+  it('puts "All jobs" (to /pro) first and shows "Status: <label>" in role="status"', async () => {
     serveJob(activeJob());
     const { container } = render(<JobDetail id={ID} />);
-    const status = await screen.findByText('New');
+    const status = await screen.findByText('Status: New');
     expect(status.getAttribute('role')).toBe('status');
 
     const firstLink = container.querySelector('a');
-    expect(firstLink?.textContent).toBe('Back to jobs');
+    expect(firstLink?.textContent).toBe('All jobs');
     expect(firstLink?.getAttribute('href')).toBe('/pro');
     expect(screen.getByText('Dripping pipe under the sink')).toBeTruthy();
     expect(container.querySelectorAll('img')).toHaveLength(1);
@@ -129,7 +129,7 @@ describe('JobDetail active jobs', () => {
       }),
     );
     render(<JobDetail id={ID} />);
-    const status = await screen.findByText("Waiting for the homeowner's reply");
+    const status = await screen.findByText("Status: Waiting for the homeowner's reply");
     expect(status.getAttribute('role')).toBe('status');
     expect(screen.queryByRole('region', { name: 'Your question' })).toBeNull();
     expect(screen.queryByLabelText('Your question for the homeowner')).toBeNull();
@@ -141,7 +141,8 @@ describe('JobDetail active jobs', () => {
     const middle = '2030-03-02T12:00:00.000Z';
     serveJob(activeJob({ status: 'accepted', offeredSlots: [later, earlier, middle] }));
     render(<JobDetail id={ID} />);
-    const section = (await screen.findByRole('region', { name: 'Offered times' })) as HTMLElement;
+    const section = (await screen.findByRole('region', { name: 'Respond to this job' })) as HTMLElement;
+    expect(within(section).getByText('Times you offered')).toBeTruthy();
     const times = Array.from(section.querySelectorAll('time')).map((t) => t.getAttribute('datetime'));
     expect(times).toEqual([earlier, middle, later]);
   });
@@ -156,9 +157,10 @@ describe('JobDetail active jobs', () => {
       }),
     );
     const { container } = render(<JobDetail id={ID} />);
-    const section = (await screen.findByRole('region', { name: 'Booked time' })) as HTMLElement;
+    const section = (await screen.findByRole('region', { name: 'Respond to this job' })) as HTMLElement;
+    expect(within(section).getByText('Booked time')).toBeTruthy();
     expect(section.querySelector('time')?.getAttribute('datetime')).toBe(booked);
-    expect(screen.queryByRole('region', { name: 'Offered times' })).toBeNull();
+    expect(within(section).queryByText('Times you offered')).toBeNull();
     expect(container.querySelector('time[datetime="2030-03-01T09:00:00.000Z"]')).toBeNull();
   });
 
@@ -171,9 +173,9 @@ describe('JobDetail active jobs', () => {
       }),
     );
     const { container } = render(<JobDetail id={ID} />);
-    const section = (await screen.findByRole('region', { name: 'Decline reason' })) as HTMLElement;
+    const section = (await screen.findByRole('region', { name: 'Respond to this job' })) as HTMLElement;
     expect(within(section).getByText('Too far away')).toBeTruthy();
-    expect(screen.queryByRole('region', { name: 'Offered times' })).toBeNull();
+    expect(within(section).queryByText('Times you offered')).toBeNull();
     expect(container.querySelector('time[datetime="2030-03-01T09:00:00.000Z"]')).toBeNull();
   });
 });
@@ -256,7 +258,7 @@ describe('JobDetail after an action', () => {
     const user = userEvent.setup();
     await user.click(await screen.findByRole('button', { name: 'Decline job' }));
 
-    const statusEl = (): HTMLElement => screen.getByText('Declined', { selector: '[role="status"]' });
+    const statusEl = (): HTMLElement => screen.getByText('Status: Declined', { selector: '[role="status"]' });
     await waitFor(() => expect(statusEl()).toBeTruthy());
     expect(jobGets()).toBe(2);
     await waitFor(() => expect(document.activeElement).toBe(statusEl()));

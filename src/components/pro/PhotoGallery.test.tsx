@@ -32,6 +32,13 @@ describe('PhotoGallery thumbnails', () => {
     expect(img.getAttribute('src')).toBe(URLS[1]);
   });
 
+  it('shows "Photos (n)" and the expiry note, and names the section by its heading', () => {
+    render(<PhotoGallery photos={URLS} />);
+    expect(screen.getByRole('heading', { level: 2, name: 'Photos (3)' })).toBeTruthy();
+    expect(screen.getByRole('region', { name: 'Photos (3)' })).toBeTruthy();
+    expect(screen.getByText('Photo links expire after 15 minutes. Refresh the page to see them again.')).toBeTruthy();
+  });
+
   it('renders nothing for no photos', () => {
     const { container } = render(<PhotoGallery photos={[]} />);
     expect(container.innerHTML).toBe('');

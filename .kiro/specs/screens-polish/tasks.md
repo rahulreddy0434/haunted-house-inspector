@@ -295,22 +295,22 @@ Rules that apply to every task:
     - Run `next lint`, `tsc --noEmit` and `vitest --run`. Existing polling tests must pass unchanged.
     - _Requirements: 6.8, 15.12_
 
-- [ ] 7. Pro job list
-  - [ ] 7.1 Add the Filter_Chip count function
+- [x] 7. Pro job list
+  - [x] 7.1 Add the Filter_Chip count function
     - Create a pure function (for example `src/components/pro/filterChips.ts`) that returns the chips All, New, Waiting for reply, Accepted, Booked and Emergency with counts over the loaded jobs, and a predicate per chip. Declined jobs show only under All.
     - _Requirements: 9.3, 9.4_
 
-  - [ ] 7.2 Restyle the Pro job list
+  - [x] 7.2 Restyle the Pro job list
     - In `ProDashboard.tsx`, show `h1` "Jobs", "The newest 50 jobs from the last 30 days." and a 44 px Refresh button. Add the chips with counts (for example "New (3)"), `aria-pressed`, a visible mark and 44 px height. All is selected first. Filtering uses loaded data with no new request. Show "No jobs match this filter." when empty. Refresh keeps the selected chip and updates counts.
     - At 1024 px and wider show a table in a 14 px rounded white card with columns Urgency, Where in the home, Trade, Received and Status and a `#EEF1F5` header. Each row has the badge, a link to `/pro/jobs/[id]` whose name includes location and status, the trade, `<time>` in the browser zone and the status text. Below 1024 px show cards with the same facts and links and no horizontal scroll.
     - Emergency rows show "—" for the trade, the `#FEF3F2` background and no action. Show "Emergency jobs show no trade and no actions. The homeowner was told to call 911." below the list. Keep the loading, empty and error behaviour.
     - _Requirements: 9.1, 9.2, 9.3, 9.5, 9.6, 9.7, 9.8, 9.9, 9.10, 9.11, 9.12, 9.13_
 
-  - [ ] 7.3 Update the Normal_Baseline_Test for the Pro list
+  - [x] 7.3 Update the Normal_Baseline_Test for the Pro list
     - Update `normalBaseline.test.ts` for the changed Pro list components, listing each class per file in the top comment.
     - _Requirements: 1.9, 15.2_
 
-  - [ ] 7.4 Add Pro list rows to the Contrast_Registry
+  - [x] 7.4 Add Pro list rows to the Contrast_Registry
     - Add rows for the Filter_Chip selected and unselected states, the table header, the emergency row and the status text, in both themes.
     - _Requirements: 14.1, 14.2_
 
@@ -323,33 +323,33 @@ Rules that apply to every task:
     - Pressed state, filtered rows, empty-filter text, kept selection after Refresh, emergency row, note text, and table and card parity.
     - _Requirements: 9.5, 9.6, 9.7, 9.8, 9.11, 9.13, 15.5_
 
-  - [ ] 7.7 Verify task 7
+  - [x] 7.7 Verify task 7
     - Run `next lint`, `tsc --noEmit` and `vitest --run`. Existing `pro-dashboard-and-booking` list tests must pass.
     - _Requirements: 9.2, 15.12_
 
-- [ ] 8. Pro job page
-  - [ ] 8.1 Rebuild the top and section order of the Pro job page
+- [x] 8. Pro job page
+  - [x] 8.1 Rebuild the top and section order of the Pro job page
     - In `JobDetail.tsx`, show the "All jobs" link with a back arrow, the Urgency_Badge and Status_Pill ("Status: <label>"), the issue `h1` and "Received <time>" in a `<time>` element. Order the sections from `PRO_JOB_LAYOUT.phone`: job brief with "Questions you may want to ask", Photos (<n>), Homeowner's answers, Chat_Panel, Trade, Likely cost and AI confidence, Respond_Panel, Help_Section. Keep the load, 404, 500 and "Try again" behaviour.
     - _Requirements: 8.8, 10.1, 10.2, 10.3, 10.6, 10.13_
 
-  - [ ] 8.2 Restyle the Photos section
+  - [x] 8.2 Restyle the Photos section
     - Show "Photos (<n>)", a thumbnail grid that opens the existing `PhotoViewer`, and "Photo links expire after 15 minutes. Refresh the page to see them again."
     - _Requirements: 10.5_
 
-  - [ ] 8.3 Restyle the Respond_Panel
+  - [x] 8.3 Restyle the Respond_Panel
     - Heading "Respond to this job". For `new` and `info_requested` show the decline control first and the accept control last, with the legend "Accept and offer times", labels "First time you can start", "Second time" and "Third time", and the button "Accept and offer these times". Keep the decline reason field (200 characters, live count), "Decline job" and the existing validation. Remove the "Ask the homeowner a question" form. For `accepted`, `booked` and `declined` show the existing slots, booked slot or reason.
     - _Requirements: 10.7, 10.8, 10.9, 10.10_
 
-  - [ ] 8.4 Add the desktop columns and the emergency view
+  - [x] 8.4 Add the desktop columns and the emergency view
     - At 1024 px and wider, use `PRO_JOB_LAYOUT`: the left column holds job brief, photos, answers and chat, and the right column holds trade, cost, confidence and the Respond_Panel as a Sticky_Panel using `STICKY_PANEL` through the shared `useStickyPanel` hook from task 4.6 (sticky only when the panel's current height plus the top offset fits in the window height, otherwise normal scrolling, whole panel shown, no inner scroll box). Left column first, then right column in the DOM, with no CSS reordering. Centre content in a 1120 px column.
     - For an emergency job show the Pro_Emergency_Note, the reason sentence under it, the issue and the answers as read-only text, with no chat, respond panel, photos, cost, trade, help section or sticky panel.
     - _Requirements: 10.4, 10.11, 10.12, 17.9, 17.10_
 
-  - [ ] 8.5 Update the Normal_Baseline_Test for the Pro job page
+  - [x] 8.5 Update the Normal_Baseline_Test for the Pro job page
     - Update `normalBaseline.test.ts` for the changed Pro job components, listing each class per file in the top comment.
     - _Requirements: 1.9, 15.2_
 
-  - [ ] 8.6 Add Pro job page rows to the Contrast_Registry
+  - [x] 8.6 Add Pro job page rows to the Contrast_Registry
     - Add rows for the Status_Pill, the respond panel controls, the photo caption and the sticky panel card, in both themes.
     - _Requirements: 14.1, 14.2_
 
@@ -357,7 +357,7 @@ Rules that apply to every task:
     - Top section and Status_Pill text, section order from `PRO_JOB_LAYOUT` for phone and desktop, photos text, respond panel control order, no ask form, and the emergency view content.
     - _Requirements: 10.1, 10.2, 10.3, 10.4, 10.5, 10.7, 10.9, 10.11, 15.9_
 
-  - [ ] 8.8 Verify task 8
+  - [x] 8.8 Verify task 8
     - Run `next lint`, `tsc --noEmit` and `vitest --run`. Existing Pro action and chat tests must pass.
     - _Requirements: 15.12_
 

@@ -111,6 +111,16 @@ function heading(root: HTMLElement, text: string): Element | null {
   return Array.from(root.querySelectorAll('h2')).find((h) => h.textContent === text) ?? null;
 }
 
+// screens-polish task 8: the Respond_Panel holds the decline and accept forms and, after a
+// response, a "Times you offered", "Booked time" or "Reason you gave" block named by its h3.
+function block(root: HTMLElement, h3Text: string): Element | null {
+  const h = Array.from(root.querySelectorAll('h3')).find((el) => el.textContent === h3Text);
+  return h?.parentElement ?? null;
+}
+
+const DECLINE_FORM = 'form[aria-label="Decline this job"]';
+const ACCEPT_FORM = 'form[aria-label="Accept this job"]';
+
 function expectInOrder(named: [string, Element | null][]): void {
   for (const [name, el] of named) expect(el, `${name} is missing`).not.toBeNull();
   for (let i = 1; i < named.length; i += 1) {
@@ -143,12 +153,10 @@ describe('Pro job page order', () => {
       const holder = await renderJob(status);
 
       const decline =
-        status === 'declined'
-          ? holder.querySelector('section[aria-label="Decline reason"]')
-          : holder.querySelector('#pro-decline-heading');
-      const accept = holder.querySelector('#pro-accept-heading');
-      const offered = holder.querySelector('section[aria-label="Offered times"]');
-      const booked = holder.querySelector('section[aria-label="Booked time"]');
+        status === 'declined' ? block(holder, 'Reason you gave') : holder.querySelector(DECLINE_FORM);
+      const accept = holder.querySelector(ACCEPT_FORM);
+      const offered = block(holder, 'Times you offered');
+      const booked = block(holder, 'Booked time');
 
       const bookingControl: [string, Element | null][] = [];
       if (status === 'new' || status === 'info_requested') bookingControl.push(['accept form', accept]);
@@ -160,8 +168,8 @@ describe('Pro job page order', () => {
         status === 'accepted' || status === 'booked' ? [] : [['decline', decline]];
 
       expectInOrder([
-        ['job facts', holder.querySelector('section[aria-label="Job facts"]')],
-        ['photos', holder.querySelector('section[aria-label="Photos"]')],
+        ['job brief', holder.querySelector('section[aria-labelledby="pro-brief-heading"]')],
+        ['photos', heading(holder, 'Photos (1)')],
         ['chat', heading(holder, 'Messages')],
         ...declineControl,
         ...bookingControl,
@@ -172,10 +180,8 @@ describe('Pro job page order', () => {
       expect(accept !== null).toBe(status === 'new' || status === 'info_requested');
       expect(offered !== null).toBe(status === 'accepted');
       expect(booked !== null).toBe(status === 'booked');
-      expect(holder.querySelector('#pro-decline-heading') !== null).toBe(
-        status === 'new' || status === 'info_requested',
-      );
-      expect(holder.querySelector('section[aria-label="Decline reason"]') !== null).toBe(status === 'declined');
+      expect(holder.querySelector(DECLINE_FORM) !== null).toBe(status === 'new' || status === 'info_requested');
+      expect(block(holder, 'Reason you gave') !== null).toBe(status === 'declined');
     });
   }
 
@@ -184,27 +190,27 @@ describe('Pro job page order', () => {
 
     expect(heading(holder, 'Messages')).toBeNull();
     expect(heading(holder, HELP_HEADING)).toBeNull();
-    expect(holder.querySelector('#pro-accept-heading')).toBeNull();
-    expect(holder.querySelector('#pro-decline-heading')).toBeNull();
-    expect(holder.querySelector('section[aria-label="Offered times"]')).toBeNull();
-    expect(holder.querySelector('section[aria-label="Booked time"]')).toBeNull();
+    expect(holder.querySelector(ACCEPT_FORM)).toBeNull();
+    expect(holder.querySelector(DECLINE_FORM)).toBeNull();
+    expect(block(holder, 'Times you offered')).toBeNull();
+    expect(block(holder, 'Booked time')).toBeNull();
     expect(urls.some((u) => u.includes('/chat'))).toBe(false);
   });
 
   it('shows the booked Time_Slot last before the help section within one chat poll', async () => {
     const holder = await renderJob('accepted');
-    expect(holder.querySelector('section[aria-label="Booked time"]')).toBeNull();
+    expect(block(holder, 'Booked time')).toBeNull();
 
     chatResponse = () => json(200, chatBody('booked', { bookedSlot: SLOT_B }));
     await advance(FAST_INTERVAL_MS);
 
-    const booked = holder.querySelector('section[aria-label="Booked time"]');
+    const booked = block(holder, 'Booked time');
     expect(booked?.querySelector(`time[datetime="${SLOT_B}"]`)).not.toBeNull();
     expectInOrder([
       ['chat', heading(holder, 'Messages')],
       ['booked time', booked],
       ['help', heading(holder, HELP_HEADING)],
     ]);
-    expect(holder.querySelector('section[aria-label="Offered times"]')).toBeNull();
+    expect(block(holder, 'Times you offered')).toBeNull();
   });
 });

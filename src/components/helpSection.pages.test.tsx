@@ -144,7 +144,8 @@ describe('Help_Section placement (real timers)', () => {
     });
     const ready = render(<JobDetail id={ID} />);
     expect(helpCount()).toBe(0); // loading
-    await screen.findByText('Job details');
+    // screens-polish task 8: a loaded job's h1 is the issue, not "Job details".
+    await screen.findByRole('heading', { level: 1, name: 'Dripping pipe under the sink' });
     expect(helpCount()).toBe(1);
     ready.unmount();
 

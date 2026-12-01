@@ -95,9 +95,9 @@ describe('ProDashboard', () => {
     await user.type(await screen.findByLabelText('Access code'), 'letmein');
     await user.click(screen.getByRole('button', { name: 'Enter' }));
 
-    const link = await screen.findByRole('link', { name: /Plumber|Springfield/ });
+    const link = (await screen.findAllByRole('link', { name: /Plumber|Springfield/ }))[0];
     expect(link.getAttribute('href')).toBe(`/pro/jobs/${JOB_ID}`);
-    expect(screen.getByText('Springfield, IL')).toBeTruthy();
+    expect(screen.getAllByText('Springfield, IL').length).toBeGreaterThan(0);
     expect(screen.queryByLabelText('Access code')).toBeNull();
     expect(callsTo('/api/pro/jobs')).toHaveLength(2);
     expect(callsTo('/api/pro/login')).toHaveLength(1);
@@ -110,7 +110,7 @@ describe('ProDashboard', () => {
     ];
     const user = userEvent.setup();
     renderWithChrome(<ProDashboard />);
-    expect(await screen.findByText('Springfield, IL')).toBeTruthy();
+    expect((await screen.findAllByText('Springfield, IL')).length).toBeGreaterThan(0);
 
     await waitFor(() => {
       expect((screen.getByRole('button', { name: 'Refresh' }) as HTMLButtonElement).disabled).toBe(false);
@@ -137,7 +137,7 @@ describe('ProDashboard', () => {
     routes.logout = () => json(200, { ok: true });
     const user = userEvent.setup();
     renderWithChrome(<ProDashboard />);
-    await screen.findByText('Springfield, IL');
+    await screen.findAllByText('Springfield, IL');
     await user.click(screen.getByRole('button', { name: 'Log out' }));
 
     expect(await screen.findByLabelText('Access code')).toBeTruthy();
@@ -155,7 +155,7 @@ describe('ProDashboard', () => {
     };
     const user = userEvent.setup();
     renderWithChrome(<ProDashboard />);
-    await screen.findByText('Springfield, IL');
+    await screen.findAllByText('Springfield, IL');
     await user.click(screen.getByRole('button', { name: 'Log out' }));
 
     expect(await screen.findByLabelText('Access code')).toBeTruthy();

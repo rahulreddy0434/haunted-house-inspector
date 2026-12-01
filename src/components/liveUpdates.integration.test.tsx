@@ -216,6 +216,12 @@ describe('Pro page live updates', () => {
     });
   }
 
+  // screens-polish task 8: the Status_Pill reads "Status: <label>" and the Respond_Panel names
+  // the offered and booked slots with an h3 ("Times you offered", "Booked time").
+  const pill = (status: keyof typeof PRO_STATUS_LABEL): string => `Status: ${PRO_STATUS_LABEL[status]}`;
+  const block = (root: HTMLElement, h3Text: string): Element | null =>
+    Array.from(root.querySelectorAll('h3')).find((h) => h.textContent === h3Text)?.parentElement ?? null;
+
   it('shows the booked Time_Slot within one chat poll, status text and booked time in one render', async () => {
     chatResponse = () => json(200, readBody('accepted', { offeredSlots: [SLOT_A, SLOT_B] }));
     serveProPage(proJob());
@@ -225,9 +231,8 @@ describe('Pro page live updates', () => {
     const snapshots: { label: string; bookedTime: string | null; offered: boolean; chat: boolean }[] = [];
     const snapshot = () => ({
       label: holder.querySelector('p[role="status"]')?.textContent ?? '',
-      bookedTime:
-        holder.querySelector('section[aria-label="Booked time"] time')?.getAttribute('datetime') ?? null,
-      offered: holder.querySelector('section[aria-label="Offered times"]') !== null,
+      bookedTime: block(holder, 'Booked time')?.querySelector('time')?.getAttribute('datetime') ?? null,
+      offered: block(holder, 'Times you offered') !== null,
       chat: hasChatPanel(holder),
     });
     render(
@@ -238,14 +243,14 @@ describe('Pro page live updates', () => {
     );
     await advance(0);
     await advance(0);
-    expect(snapshot()).toMatchObject({ label: PRO_STATUS_LABEL.accepted, bookedTime: null, offered: true });
+    expect(snapshot()).toMatchObject({ label: pill('accepted'), bookedTime: null, offered: true });
 
     chatResponse = () => json(200, readBody('booked', { bookedSlot: SLOT_B }));
     snapshots.length = 0;
     await advance(FAST_INTERVAL_MS);
 
     expect(snapshot()).toEqual({
-      label: PRO_STATUS_LABEL.booked,
+      label: pill('booked'),
       bookedTime: SLOT_B,
       offered: false,
       chat: true,
@@ -253,7 +258,7 @@ describe('Pro page live updates', () => {
     // No commit shows the new status text with the old slot block, or the reverse.
     expect(snapshots.length).toBeGreaterThan(0);
     for (const s of snapshots) {
-      expect(s.label === PRO_STATUS_LABEL.booked).toBe(s.bookedTime === SLOT_B);
+      expect(s.label === pill('booked')).toBe(s.bookedTime === SLOT_B);
       expect(s.chat).toBe(true);
     }
     // The job itself was loaded once; the update came from the chat poll.
@@ -287,7 +292,7 @@ describe('Pro page live updates', () => {
     await advance(0);
     await advance(0);
 
-    const items = Array.from(container.querySelectorAll('ol li')).map((li) => li.textContent ?? '');
+    const items = Array.from(container.querySelectorAll('ol[aria-label="Conversation"] li')).map((li) => li.textContent ?? '');
     expect(items).toHaveLength(4);
     expect(items[0]).toContain('You');
     expect(items[0]).toContain('Is the drip constant?');

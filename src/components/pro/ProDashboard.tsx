@@ -69,6 +69,9 @@ function DashboardBody({ onLoggedIn }: DashboardBodyProps) {
   return (
     <>
       <ProChrome loggedIn={view === 'list'} onLogout={() => void logOut()} />
+      {view === 'list' ? null : (
+        <h1 className={`${PAGE_TITLE} break-words`}>Tradesperson dashboard</h1>
+      )}
       {content}
     </>
   );
@@ -77,8 +80,7 @@ function DashboardBody({ onLoggedIn }: DashboardBodyProps) {
 export function ProDashboard() {
   const [generation, setGeneration] = useState(0);
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 p-4">
-      <h1 className={`${PAGE_TITLE} break-words`}>Tradesperson dashboard</h1>
+    <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-4 px-6 pb-10 pt-7">
       <DashboardBody key={generation} onLoggedIn={() => setGeneration((g) => g + 1)} />
       <HelpSection page="/pro" />
     </div>
