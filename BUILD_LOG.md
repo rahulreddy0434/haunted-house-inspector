@@ -607,3 +607,67 @@ All additions are optional. No field is renamed, removed or retyped.
 - `ProJobDetailEmergency` (`src/types/job.ts`) and `proDetailEmergencySchema`: `reasonSentence?: string`.
 - `ChatEmergencyResponse` (`src/types/chat.ts`): `reasonSentence?: string`.
 - 409 `JOB_IS_EMERGENCY` body: `ApiErrorBody` (`src/types/job.ts`) and `apiErrorSchema`: `reasonSentence?: string`.
+
+## Dec 1, 2026 (Spec 6, screens-polish: tasks 5 to 10 and the final checkpoint)
+
+**Done**
+- Task 5, result page:
+  - urgency meter (Monitor, Soon, Urgent, Emergency), label always visible
+  - the issue as the title, trade and AI-confidence card with a bar, cost card
+  - job brief with Copy job brief, questions, safe things, chat, tracker, booking
+  - the notice with a "Copy link to this page" button: copied message for at least 2 seconds in a polite live region, selected fallback box if copying fails, never on the emergency page
+  - two desktop columns, right column sticky through the shared `useStickyPanel` hook
+  - the emergency page is one plain column: banner, reason sentence, badge, "Possible emergency", Start a new inspection
+- Task 6, tracker and booking:
+  - job tracker (Result, Tradesperson reviewing, Pick a time, Booked), a declined end state, updates every 30 seconds, Refresh; it uses the existing polling object
+  - booking times as large selectable cards, and a booked confirmation line
+  - the accepted status sentence now shows once (in the tracker)
+- Task 7, Pro job list: "Jobs" title, Refresh, filter chips with counts (All, New, Waiting for reply, Accepted, Booked, Emergency), table on desktop and cards on phone, emergency rows with no trade and the 911 note
+- Task 8, Pro job page:
+  - top block with status pill, sections in the mockup order
+  - photos with the in-page viewer and the 15-minute note
+  - "Respond to this job" with Decline first and Accept last
+  - the chat replaces the ask form
+  - two desktop columns, right column sticky
+  - the Copy job brief button was restored after review; one shared `CopyBriefButton` is used by both pages
+- Task 9, Haunted check:
+  - header art band (170 px on the home page, 112 px elsewhere), ghost in the empty photo box, ghost tag with the real trade above the result title, art absent on emergency pages
+  - hover and pressed states added to chips, Booking_Cards, links and buttons
+  - reduced motion turns off animation, transitions and smooth scroll
+  - Haunted contrast rows for the new pairs
+  - theme parity tests (same order and text in both themes)
+- Review changes along the way:
+  - booking card and unselected filter chip borders now meet 3:1
+  - raw colours in CopyLinkButton, JobBrief, ResultsView, IssueSummary and UrgencyBadge moved to the Normal tokens (UrgencyBadge to the badge tokens)
+  - `src/app/icon.svg` (a house outline in the accent colour) added, so the browser no longer asks for /favicon.ico (it had returned a 404)
+- Task 10, browser check on localhost with Playwright MCP, Home page and /pro access code screen, at 390 and 1280 px, in Normal and Haunted (8 combinations):
+  - no horizontal scroll, Inter loaded, header, footer link, page background #F6F7F9 in Normal
+  - home title and Step 1 safety question first
+  - two columns with the "Your inspection" panel at 1280, no panel at 390
+  - Step 2 dropdowns and "Exactly where?", ghost in the empty photo box, no "Log out" on the access code form
+  - one defect found and fixed (see Problems and fixes)
+  - the only console error was the expected 401 from /api/pro/jobs on /pro, and no favicon 404
+- Sticky panel check on the home page at 1280 px:
+  - with a 1400 px window the 602 px panel is position sticky with a 16 px top offset and stays in view
+  - with a 500 px window it is not sticky (static), scrolls with the page and has no inner scroll box (no overflow-y auto/scroll or max-height on it or its 29 descendants, scrollHeight equals clientHeight)
+  - resizing without a reload switches it back and forth correctly
+- The Results_Page, the booking section and the Pro_Job_Page are checked on the live site by hand by the owner, because they need a real job and the Pro access code. Also on that hand-check list: the logged-in Pro header in Haunted mode at 390 px, where "Log out" sits next to the switch (not measured)
+
+**Kiro features used**
+- Spec tasks run by sub-agents with the task list tool
+- Playwright MCP for the browser check on localhost
+
+**Problems and fixes**
+- The browser check found one real defect: on /pro in Haunted mode at 390 px the header was 141 px tall instead of 112 px, because the title and PRO tag left no room and the Haunted switch wrapped to a second row. Fixed in `SiteHeader.tsx` (no wrap, the title shrinks and wraps inside its box). The header is now 112 px at 390 and 1280, and a unit test pins the classes
+- The verification and browser runs were cut off several times when too much was asked in one go; they were split into smaller steps
+- `document.fonts` reports the Inter family under the name next/font gives it, not "Inter". The computed body font-family starts with that name and the font status is loaded
+- `SampleButton.test.tsx`'s image count raced with the desktop-only live summary thumbnail. The query now counts inside the "Your photos" card (assertion unchanged)
+- The unselected chip border and the booking card border were about 1.3:1; changed so tapped controls have a visible edge
+- Optional tests skipped on purpose: 2.5, 4.9 to 4.11, 5.8, 6.6, 6.7, 7.5, 7.6, 8.7
+
+**Next**
+- Committed and pushed: bfdf173 (tasks 5 and 6) and d02231f (tasks 7 and 8)
+- Not committed yet: the task 9 and 10 changes. Commit them as "Spec 6 tasks 9 and 10: Haunted check and final checkpoint"
+- Owner's live-site check of the Results_Page, the booking section and the Pro_Job_Page
+- Retake the screenshots in docs/screenshots/
+- Then the hackathon submission checks

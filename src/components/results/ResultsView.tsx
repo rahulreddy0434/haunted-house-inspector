@@ -11,6 +11,7 @@ import type { InspectionResult } from "@/types/inspection";
 import type { JobStatus } from "@/types/job";
 import { RESULTS_LAYOUT, type ResultsSectionId } from "@/lib/layout/sections";
 import { EmergencyScope } from "@/components/ui/haunted/EmergencyScope";
+import { GhostTradeLabel } from "@/components/ui/haunted/GhostTradeLabel";
 import { StateText } from "@/components/ui/haunted/StateText";
 import { ACCENT_TEXT, MUTED_TEXT, PAGE_TITLE } from "@/components/ui/styles";
 import { RESULTS_PAGE_NOTICE } from "@/lib/jobs/copy";
@@ -33,11 +34,11 @@ export interface ResultsViewProps {
 const PAGE = "mx-auto flex w-full max-w-2xl flex-col gap-4 p-6";
 const TEXT = "text-normal-text haunted:text-haunted-text";
 const LINK =
-  "inline-block rounded-md border border-normal-accent-hover bg-normal-accent px-4 py-2 text-sm font-semibold text-normal-card hover:bg-normal-accent-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-normal-accent focus-visible:ring-offset-2 haunted:border-haunted-accent haunted:bg-haunted-accent haunted:text-haunted-on-accent haunted:hover:bg-haunted-accent-hover haunted:focus-visible:ring-haunted-accent haunted:focus-visible:ring-offset-haunted-bg";
+  "inline-block rounded-md border border-normal-accent-hover bg-normal-accent px-4 py-2 text-sm font-semibold text-normal-card hover:bg-normal-accent-hover active:bg-normal-accent-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-normal-accent focus-visible:ring-offset-2 haunted:border-haunted-accent haunted:bg-haunted-accent haunted:text-haunted-on-accent haunted:hover:bg-haunted-accent-hover haunted:active:bg-haunted-accent-hover haunted:focus-visible:ring-haunted-accent haunted:focus-visible:ring-offset-haunted-bg";
 // Emergency page: one plain column at every width, Normal theme only (no `haunted:` classes).
 const EMERGENCY_PAGE = "mx-auto flex w-full max-w-2xl flex-col gap-5 px-5 py-6";
 const EMERGENCY_LINK =
-  "inline-flex min-h-[44px] items-center rounded-md border border-normal-accent-hover bg-normal-accent px-4 py-2 text-sm font-semibold text-normal-card no-underline hover:bg-normal-accent-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-normal-accent focus-visible:ring-offset-2";
+  "inline-flex min-h-[44px] items-center rounded-md border border-normal-accent-hover bg-normal-accent px-4 py-2 text-sm font-semibold text-normal-card no-underline hover:bg-normal-accent-hover active:bg-normal-accent-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-normal-accent focus-visible:ring-offset-2";
 // One column on phones; a centred 1120 px column from lg. DOM order is the phone order at every width.
 const NORMAL_PAGE = "mx-auto flex w-full max-w-2xl flex-col gap-4 p-5 lg:max-w-[1120px]";
 const NORMAL_COLUMNS = "grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-8";
@@ -115,9 +116,12 @@ function NormalResult({ id, result, urgency, markEmergency }: NormalResultProps)
       </div>
     ),
     "issue-title": (
-      <h1 className={`${PAGE_TITLE} -mb-1.5 break-words leading-[30px] tracking-[-0.3px]`}>
-        {result.likelyIssue}
-      </h1>
+      <>
+        <GhostTradeLabel trade={result.trade} />
+        <h1 className={`${PAGE_TITLE} -mb-1.5 break-words leading-[30px] tracking-[-0.3px]`}>
+          {result.likelyIssue}
+        </h1>
+      </>
     ),
     "likely-diagnosis-line": (
       <p className={`text-sm leading-5 ${MUTED_TEXT}`}>This is a likely diagnosis, not a certain one.</p>

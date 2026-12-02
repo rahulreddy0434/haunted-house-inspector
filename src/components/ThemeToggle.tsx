@@ -22,7 +22,7 @@ export function ThemeToggle() {
       role="switch"
       aria-checked={haunted}
       onClick={toggle}
-      className="inline-flex min-h-11 min-w-11 items-center gap-2 rounded-full px-2 text-sm font-medium text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 haunted:text-haunted-text haunted:focus-visible:ring-haunted-accent haunted:focus-visible:ring-offset-haunted-bg"
+      className="inline-flex min-h-11 min-w-11 items-center gap-2 rounded-full px-2 text-sm font-medium text-gray-900 hover:bg-normal-page active:bg-normal-table-head focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2 haunted:text-haunted-text haunted:hover:bg-haunted-surface haunted:active:bg-haunted-surface haunted:focus-visible:ring-haunted-accent haunted:focus-visible:ring-offset-haunted-bg"
     >
       <span>Haunted mode</span>
       <span aria-hidden="true">{haunted ? 'On' : 'Off'}</span>

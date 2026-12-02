@@ -3,7 +3,7 @@
 import { useTheme } from '@/components/ThemeProvider';
 
 /** Small decorative ghost. Renders nothing unless the effective theme is Haunted. */
-export function GhostIcon({ className = '' }: { className?: string }) {
+export function GhostIcon({ className = '', size = 'sm' }: { className?: string; size?: 'sm' | 'lg' }) {
   const { effective } = useTheme();
   if (effective !== 'haunted') return null;
   return (
@@ -12,7 +12,7 @@ export function GhostIcon({ className = '' }: { className?: string }) {
       aria-hidden="true"
       focusable="false"
       viewBox="0 0 16 16"
-      className={`pointer-events-none inline-block h-4 w-4 shrink-0 align-text-bottom ${className}`.trim()}
+      className={`pointer-events-none inline-block shrink-0 align-text-bottom ${size === 'lg' ? 'h-14 w-14' : 'h-4 w-4'} ${className}`.trim()}
     >
       <path
         fill="currentColor"

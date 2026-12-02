@@ -81,7 +81,7 @@ function toCurrent(value: AcceptedFiles | null): CurrentSelection<File> | null {
 }
 
 const secondaryButton =
-  'min-h-11 rounded-lg border border-brand-700 px-4 py-2 text-sm font-medium text-brand-800 hover:bg-brand-50 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-brand-900 haunted:border-haunted-accent haunted:text-haunted-text haunted:hover:bg-haunted-bg haunted:focus-visible:outline-haunted-accent';
+  'min-h-11 rounded-lg border border-brand-700 px-4 py-2 text-sm font-medium text-brand-800 hover:bg-brand-50 active:bg-brand-100 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-brand-900 haunted:border-haunted-accent haunted:text-haunted-text haunted:hover:bg-haunted-bg haunted:active:bg-haunted-field haunted:focus-visible:outline-haunted-accent';
 
 /** "Your photos" card look (14 px card, Card tone="bare" supplies the Cobweb shell). */
 const CARD_14_LOOK =
@@ -95,8 +95,8 @@ const DROP_AREA_ACTIVE =
   'border-normal-accent bg-normal-notice text-normal-text haunted:border-haunted-accent haunted:bg-haunted-field haunted:text-haunted-text';
 const ADD_LABEL = [
   'inline-flex min-h-11 cursor-pointer items-center rounded-[10px] px-[18px] text-[15px] font-semibold',
-  'bg-normal-accent text-normal-card hover:bg-normal-accent-hover',
-  'haunted:bg-haunted-accent haunted:text-haunted-on-accent haunted:hover:bg-haunted-accent-hover',
+  'bg-normal-accent text-normal-card hover:bg-normal-accent-hover active:bg-normal-accent-hover',
+  'haunted:bg-haunted-accent haunted:text-haunted-on-accent haunted:hover:bg-haunted-accent-hover haunted:active:bg-haunted-accent-hover',
   'peer-focus-visible:ring-2 peer-focus-visible:ring-normal-accent peer-focus-visible:ring-offset-2',
   'haunted:peer-focus-visible:ring-haunted-accent haunted:peer-focus-visible:ring-offset-haunted-bg',
   'peer-disabled:cursor-not-allowed peer-disabled:opacity-50',
@@ -337,6 +337,10 @@ export function DropZone({
             dragging ? DROP_AREA_ACTIVE : `bg-normal-card haunted:bg-haunted-surface ${DROP_AREA}`,
           ].join(' ')}
         >
+          <div className="flex flex-col items-center gap-2 text-sm text-slate-700 haunted:text-haunted-muted">
+            <GhostIcon size="lg" />
+            <StateText plain={NO_FILES_TEXT} hauntedKey="noFiles" className="haunted:text-haunted-text" />
+          </div>
           <p className="text-lg font-semibold">Drag your photos or video here</p>
           <p className={`text-sm ${MUTED_TEXT}`}>
             Up to 5 photos (JPEG, PNG or WebP, 10 MB each) or one video (MP4 or WebM, 30 seconds or
@@ -358,12 +362,6 @@ export function DropZone({
         )}
       </div>
 
-      {!value && (
-        <div className="mt-3 flex items-center gap-2 text-sm text-slate-700 haunted:text-haunted-muted">
-          <GhostIcon />
-          <StateText plain={NO_FILES_TEXT} hauntedKey="noFiles" />
-        </div>
-      )}
 
       {value && (
         <Card
@@ -521,7 +519,7 @@ export function DropZone({
             <button
               type="button"
               onClick={() => void runVideo(failure.file)}
-              className="min-h-11 rounded-lg bg-brand-700 px-4 py-2 text-sm font-medium text-white hover:bg-brand-800 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-brand-900 haunted:bg-haunted-accent haunted:text-haunted-on-accent haunted:hover:bg-haunted-accent-hover haunted:focus-visible:outline-haunted-accent"
+              className="min-h-11 rounded-lg bg-brand-700 px-4 py-2 text-sm font-medium text-white hover:bg-brand-800 active:bg-brand-800 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-brand-900 haunted:bg-haunted-accent haunted:text-haunted-on-accent haunted:hover:bg-haunted-accent-hover haunted:active:bg-haunted-accent-hover haunted:focus-visible:outline-haunted-accent"
             >
               Try again
             </button>

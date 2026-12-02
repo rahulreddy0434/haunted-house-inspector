@@ -17,7 +17,7 @@ const SECTION =
   'flex flex-col gap-3 rounded-card border border-normal-card-border bg-normal-card p-[18px] text-normal-text haunted:border-haunted-border haunted:bg-haunted-surface haunted:text-haunted-text';
 const TITLE = 'text-base font-semibold text-normal-text haunted:text-haunted-text';
 const THUMB =
-  'block h-28 w-full overflow-hidden rounded-[10px] bg-normal-table-head focus:outline-none focus-visible:ring-2 focus-visible:ring-normal-accent focus-visible:ring-offset-2 haunted:bg-haunted-field haunted:focus-visible:ring-haunted-accent haunted:focus-visible:ring-offset-haunted-bg';
+  'block h-28 w-full overflow-hidden rounded-[10px] bg-normal-table-head hover:ring-2 hover:ring-normal-accent active:ring-2 active:ring-normal-accent-hover haunted:hover:ring-haunted-accent haunted:active:ring-haunted-accent-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-normal-accent focus-visible:ring-offset-2 haunted:bg-haunted-field haunted:focus-visible:ring-haunted-accent haunted:focus-visible:ring-offset-haunted-bg';
 
 /** Plain <img> on purpose: the URLs expire after 15 minutes and must not go through the image optimiser. */
 export function PhotoGallery({ photos }: PhotoGalleryProps) {

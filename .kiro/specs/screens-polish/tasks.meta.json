@@ -857,6 +857,85 @@
         "chatSessionId": "sess_6b0d7e25-daf9-41f4-917f-4545f5814234",
         "timestamp": 1796138380284
       }
+    ],
+    "9.1 Finish the Haunted look on every screen": [
+      {
+        "executionId": "581a1d2a-05b9-4a60-a464-0ac9700389c4",
+        "chatSessionId": "sess_6b0d7e25-daf9-41f4-917f-4545f5814234",
+        "timestamp": 1796158298146
+      },
+      {
+        "executionId": "581a1d2a-05b9-4a60-a464-0ac9700389c4",
+        "chatSessionId": "sess_6b0d7e25-daf9-41f4-917f-4545f5814234",
+        "timestamp": 1796158581505
+      }
+    ],
+    "9.2 Audit hover, pressed and motion rules": [
+      {
+        "executionId": "581a1d2a-05b9-4a60-a464-0ac9700389c4",
+        "chatSessionId": "sess_6b0d7e25-daf9-41f4-917f-4545f5814234",
+        "timestamp": 1796158581640
+      },
+      {
+        "executionId": "581a1d2a-05b9-4a60-a464-0ac9700389c4",
+        "chatSessionId": "sess_6b0d7e25-daf9-41f4-917f-4545f5814234",
+        "timestamp": 1796159215949
+      }
+    ],
+    "9.3 Add the remaining Haunted rows to the Contrast_Registry": [
+      {
+        "executionId": "581a1d2a-05b9-4a60-a464-0ac9700389c4",
+        "chatSessionId": "sess_6b0d7e25-daf9-41f4-917f-4545f5814234",
+        "timestamp": 1796159216263
+      },
+      {
+        "executionId": "581a1d2a-05b9-4a60-a464-0ac9700389c4",
+        "chatSessionId": "sess_6b0d7e25-daf9-41f4-917f-4545f5814234",
+        "timestamp": 1796159481829
+      }
+    ],
+    "9.4 Write theme parity and Haunted tests": [
+      {
+        "executionId": "581a1d2a-05b9-4a60-a464-0ac9700389c4",
+        "chatSessionId": "sess_6b0d7e25-daf9-41f4-917f-4545f5814234",
+        "timestamp": 1796159216400
+      },
+      {
+        "executionId": "581a1d2a-05b9-4a60-a464-0ac9700389c4",
+        "chatSessionId": "sess_6b0d7e25-daf9-41f4-917f-4545f5814234",
+        "timestamp": 1796159482166
+      }
+    ],
+    "9.5 Verify task 9": [
+      {
+        "executionId": "581a1d2a-05b9-4a60-a464-0ac9700389c4",
+        "chatSessionId": "sess_6b0d7e25-daf9-41f4-917f-4545f5814234",
+        "timestamp": 1796159482376
+      },
+      {
+        "executionId": "f24fa7ff-791c-429f-b66a-1818d2428540",
+        "chatSessionId": "sess_6b0d7e25-daf9-41f4-917f-4545f5814234",
+        "timestamp": 1796161928456
+      }
+    ],
+    "9. Haunted check": [
+      {
+        "executionId": "f24fa7ff-791c-429f-b66a-1818d2428540",
+        "chatSessionId": "sess_6b0d7e25-daf9-41f4-917f-4545f5814234",
+        "timestamp": 1796161928639
+      }
+    ],
+    "10. Final checkpoint": [
+      {
+        "executionId": "f24fa7ff-791c-429f-b66a-1818d2428540",
+        "chatSessionId": "sess_6b0d7e25-daf9-41f4-917f-4545f5814234",
+        "timestamp": 1796161931052
+      },
+      {
+        "executionId": "f55c4330-9508-4d7f-8c31-ef1b7f3f22c0",
+        "chatSessionId": "sess_6b0d7e25-daf9-41f4-917f-4545f5814234",
+        "timestamp": 1796163468255
+      }
     ]
   }
 }

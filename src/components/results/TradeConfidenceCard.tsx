@@ -1,4 +1,3 @@
-import { TradeText } from "@/components/ui/haunted/TradeText";
 import { MUTED_TEXT } from "@/components/ui/styles";
 import { formatConfidence } from "@/lib/utils/formatConfidence";
 
@@ -28,7 +27,7 @@ export function TradeConfidenceCard({ trade, confidence }: TradeConfidenceCardPr
       <div className={CELL}>
         <span className={LABEL}>Who to call</span>
         <p className={VALUE}>
-          <TradeText trade={trade} />
+          {trade}
         </p>
       </div>
       <div className={CELL}>

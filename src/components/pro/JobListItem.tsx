@@ -22,7 +22,7 @@ export function JobListItem({ job }: JobListItemProps) {
         data-card=""
         href={`/pro/jobs/${encodeURIComponent(job.id)}`}
         aria-label={`${job.location}, ${status}`}
-        className={`${CARD_14} flex flex-col gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-normal-accent focus-visible:ring-offset-2 haunted:focus-visible:ring-haunted-accent haunted:focus-visible:ring-offset-haunted-bg ${
+        className={`${CARD_14} flex flex-col gap-2 hover:border-normal-accent active:border-normal-accent-hover haunted:hover:border-haunted-accent haunted:active:border-haunted-accent-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-normal-accent focus-visible:ring-offset-2 haunted:focus-visible:ring-haunted-accent haunted:focus-visible:ring-offset-haunted-bg ${
           emergency ? '!bg-normal-emergency-row haunted:!bg-haunted-surface' : ''
         }`}
       >

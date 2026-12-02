@@ -19,6 +19,7 @@ export interface ColourPair {
 
 const FOG: ColourSpec = { base: 'haunted.bg', overlay: 'haunted.fog', alpha: 0.3 };
 const COBWEB: ColourSpec = { base: 'haunted.surface', overlay: 'haunted.border', alpha: 0.3 };
+const COBWEB_FIELD: ColourSpec = { base: 'haunted.field', overlay: 'haunted.border', alpha: 0.3 };
 
 function row(
   id: string,
@@ -359,6 +360,67 @@ export const CONTRAST_REGISTRY: readonly ColourPair[] = [
   H('H-122', 'body', 'haunted.on-accent', 'haunted.accent', 'Respond form: Accept button text'),
   H('H-123', 'non-text', 'haunted.accent', 'haunted.surface', 'Respond form: Accept button border; focus ring; photo thumbnail focus ring'),
   H('H-124', 'body', 'haunted.error', 'haunted.surface', 'Respond form: error text'),
+  // Haunted check (screens-polish task 9.3). Header band (SiteHeader.tsx, HeaderSilhouette.tsx): the band is drawn
+  // from haunted.bg (ground, house, trees), haunted.field (moon cut-out, header fill), haunted.surface (door) and
+  // haunted.text (stars, moon) and haunted.accent (windows). Text sits over the header fill and the silhouettes; the
+  // lightest large art fill behind text is haunted.surface, so that is the background used for the band rows. The
+  // stars, moon and windows are small shapes kept clear of the title (max 200 px wide) and the switch.
+  H('H-125', 'body', 'haunted.accent', 'haunted.surface', 'Header band: title over the band art'),
+  H('H-126', 'body', 'haunted.accent-hover', 'haunted.surface', 'Header band: title hover and pressed'),
+  H('H-127', 'body', 'haunted.text', 'haunted.surface', 'Header band: switch label and "On/Off" text over the band art'),
+  H('H-128', 'body', 'haunted.on-accent', 'haunted.accent', 'Header band: PRO tag text (own accent fill)'),
+  H('H-129', 'body', 'haunted.text', 'haunted.surface', 'Header band: Log out text over the band art, pressed'),
+  H('H-130', 'non-text', 'haunted.border', 'haunted.surface', 'Header band: switch track border Off and Log out border over the band art'),
+  H('H-131', 'non-text', 'haunted.accent', 'haunted.surface', 'Header band: switch track On over the band art; header link focus ring'),
+  H('H-132', 'non-text', 'haunted.muted', 'haunted.surface', 'Header band: switch thumb Off over the band art'),
+  // Ghost tag (GhostTradeLabel.tsx): field fill, border and text, on the page or in a card.
+  H('H-133', 'body', 'haunted.text', 'haunted.field', 'Ghost tag: label text'),
+  H('H-134', 'non-text', 'haunted.border', 'haunted.bg', 'Ghost tag: border against the page'),
+  H('H-135', 'non-text', 'haunted.text', 'haunted.field', 'Ghost tag: ghost icon against the tag fill'),
+  H('H-136', 'non-text', 'haunted.border', 'haunted.surface', 'Ghost tag: border against a card'),
+  // Cobweb corner (Cobweb.tsx): the web is haunted.border at 30 per cent. Cards use haunted.surface; status boxes use
+  // haunted.field. H-21 to H-24 cover the surface card; these add the field card and the missing text colours.
+  H('H-137', 'body', 'haunted.ok', COBWEB, '"Copied!" and done text over a cobweb'),
+  H('H-138', 'body', 'haunted.text', COBWEB_FIELD, 'Status box text over a cobweb'),
+  H('H-139', 'body', 'haunted.muted', COBWEB_FIELD, 'Status box hints over a cobweb'),
+  H('H-140', 'body', 'haunted.accent', COBWEB_FIELD, 'Status box headings over a cobweb'),
+  H('H-141', 'body', 'haunted.error', COBWEB_FIELD, 'Status box errors over a cobweb'),
+  H('H-142', 'body', 'haunted.ok', COBWEB_FIELD, 'Status box done text over a cobweb'),
+  H('H-144', 'non-text', 'haunted.accent', COBWEB, 'Focus ring, button border and icon over a cobweb in a card'),
+  // Fog layer (FogLayer.tsx): H-17 to H-20, H-28 and H-32 cover text, errors, field borders and accent. Added here.
+  H('H-145', 'body', 'haunted.ok', FOG, '"Copied!" and done text over the fog'),
+  H('H-146', 'body', 'haunted.accent-hover', FOG, 'Link hover and pressed over the fog'),
+  H('H-147', 'non-text', 'haunted.accent-hover', FOG, 'Focus ring and border, hover and pressed, over the fog'),
+  H('H-148', 'non-text', 'haunted.muted', FOG, 'Icons and switch thumb over the fog'),
+  // Hover and pressed pairs (task 9.2). Text on a surface fill: H-02 (SECONDARY_BUTTON, ThemeToggle, SlotPicker, JobList
+  // REFRESH_BUTTON, chip unchecked hover and active); borders on that fill: H-26. Added here: the explicit pairs.
+  H('H-149', 'body', 'haunted.text', 'haunted.surface', 'Chip unchecked, SlotPicker option, SECONDARY_BUTTON and ThemeToggle: hover and pressed text'),
+  H('H-150', 'non-text', 'haunted.border', 'haunted.surface', 'Chip unchecked, SlotPicker option (not selected) and SECONDARY_BUTTON: border against the hover and pressed fill'),
+  H('H-151', 'body', 'haunted.on-accent', 'haunted.accent-hover', 'Chip checked, ResultsView LINK, DropZone ADD_LABEL and Try again, UploadStatusPanel Try again: hover and pressed text'),
+  H('H-152', 'non-text', 'haunted.accent-hover', 'haunted.surface', 'Chip checked: hover and pressed fill against its card (the border is the accent colour, covered by H-30)'),
+  H('H-153', 'non-text', 'haunted.accent', 'haunted.surface', 'SlotPicker option selected: border against the hover and pressed fill'),
+  H('H-154', 'non-text', 'haunted.accent-hover', 'haunted.bg', 'JobListItem active border against the page'),
+  H('H-155', 'non-text', 'haunted.accent-hover', 'haunted.surface', 'PhotoGallery active ring against its card'),
+  H('H-156', 'body', 'haunted.accent', 'haunted.surface', 'JobList REFRESH_BUTTON: text on hover and pressed fill'),
+  H('H-157', 'body', 'haunted.text', 'haunted.bg', 'DropZone secondary button (Remove all): hover text'),
+  H('H-158', 'body', 'haunted.text', 'haunted.field', 'DropZone secondary button (Remove all): pressed text'),
+  H('H-159', 'non-text', 'haunted.accent', 'haunted.bg', 'DropZone secondary button border against its hover fill'),
+  H('H-160', 'non-text', 'haunted.accent', 'haunted.field', 'DropZone secondary button border against its pressed fill'),
+  N('N-150', 'body', 'slate.900', 'slate.200', 'Chip unchecked: pressed text'),
+  N('N-151', 'body', 'white', 'blue.900', 'Chip checked: pressed text'),
+  N('N-152', 'non-text', 'slate.500', 'slate.100', 'Chip unchecked: border against the hover fill'),
+  N('N-153', 'non-text', 'slate.500', 'slate.200', 'Chip unchecked: border against the pressed fill'),
+  N('N-154', 'non-text', 'normal.accent-hover', 'normal.page', 'JobListItem active border against the page'),
+  N('N-155', 'non-text', 'normal.accent-hover', 'normal.card', 'PhotoGallery active ring against its card'),
+  N('N-156', 'body', 'gray.900', 'normal.page', 'ThemeToggle: hover text'),
+  N('N-157', 'body', 'gray.900', 'normal.table-head', 'ThemeToggle: pressed text'),
+  N('N-158', 'body', 'normal.accent-hover', 'normal.card', 'Header title and ACCENT_TEXT links: hover and pressed text on a card'),
+  N('N-159', 'body', 'normal.accent-hover', 'normal.page', 'ACCENT_TEXT links: hover and pressed text on the page'),
+  N('N-160', 'body', 'normal.accent', 'normal.page', 'JobList REFRESH_BUTTON: hover text'),
+  N('N-161', 'body', 'normal.accent', 'normal.table-head', 'JobList REFRESH_BUTTON: pressed text'),
+  N('N-162', 'body', 'brand.800', 'brand.100', 'DropZone secondary button: pressed text'),
+  N('N-163', 'non-text', 'brand.700', 'brand.50', 'DropZone secondary button: border against its hover fill'),
+  N('N-164', 'non-text', 'brand.700', 'brand.100', 'DropZone secondary button: border against its pressed fill'),
 ];
 
 export { minimumFor };

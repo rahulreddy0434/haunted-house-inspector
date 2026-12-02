@@ -28,7 +28,7 @@ export interface JobListProps {
   onRefresh: () => void;
 }
 
-const REFRESH_BUTTON = `flex min-h-11 items-center gap-2 rounded-[10px] border border-normal-accent bg-normal-card px-4 text-sm font-semibold hover:bg-normal-page active:bg-normal-table-head focus:outline-none focus-visible:ring-2 focus-visible:ring-normal-accent focus-visible:ring-offset-2 haunted:border-haunted-accent haunted:bg-haunted-field haunted:hover:bg-haunted-surface haunted:focus-visible:ring-haunted-accent haunted:focus-visible:ring-offset-haunted-bg disabled:cursor-not-allowed disabled:opacity-60 ${ACCENT_TEXT}`;
+const REFRESH_BUTTON = `flex min-h-11 items-center gap-2 rounded-[10px] border border-normal-accent bg-normal-card px-4 text-sm font-semibold hover:bg-normal-page active:bg-normal-table-head focus:outline-none focus-visible:ring-2 focus-visible:ring-normal-accent focus-visible:ring-offset-2 haunted:border-haunted-accent haunted:bg-haunted-field haunted:hover:bg-haunted-surface haunted:active:bg-haunted-surface haunted:focus-visible:ring-haunted-accent haunted:focus-visible:ring-offset-haunted-bg disabled:cursor-not-allowed disabled:opacity-60 ${ACCENT_TEXT}`;
 const CHIP = 'flex min-h-11 items-center gap-1.5 rounded-full px-4 text-sm font-semibold';
 const NOTE = `text-[13px] ${MUTED_TEXT}`;
 

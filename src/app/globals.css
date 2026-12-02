@@ -17,12 +17,13 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html,
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    /* Longhands on purpose: the shorthand "animation:" is allowed only in haunted-motion.css. */
+    animation-name: none !important;
+    transition-property: none !important;
     scroll-behavior: auto !important;
   }
 }

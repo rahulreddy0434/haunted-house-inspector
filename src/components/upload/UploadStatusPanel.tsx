@@ -110,7 +110,7 @@ export function UploadStatusPanel({
               <button
                 type="button"
                 onClick={onTryAgain}
-                className={`mt-3 min-h-11 rounded-lg bg-brand-700 px-4 py-2 text-sm font-medium text-white hover:bg-brand-800 haunted:bg-haunted-accent haunted:text-haunted-on-accent haunted:hover:bg-haunted-accent-hover ${focusRing}`}
+                className={`mt-3 min-h-11 rounded-lg bg-brand-700 px-4 py-2 text-sm font-medium text-white hover:bg-brand-800 active:bg-brand-800 haunted:bg-haunted-accent haunted:text-haunted-on-accent haunted:hover:bg-haunted-accent-hover haunted:active:bg-haunted-accent-hover ${focusRing}`}
               >
                 Try again
               </button>

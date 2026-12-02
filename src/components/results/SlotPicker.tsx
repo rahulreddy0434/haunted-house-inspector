@@ -19,7 +19,7 @@ const RADIO =
   'h-5 w-5 shrink-0 accent-normal-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-normal-accent focus-visible:ring-offset-2 haunted:accent-haunted-accent haunted:focus-visible:ring-haunted-accent haunted:focus-visible:ring-offset-haunted-bg';
 
 const CARD_BASE =
-  'flex min-h-[60px] cursor-pointer items-center gap-3 rounded-xl bg-normal-card px-3.5 py-2.5 text-normal-text haunted:bg-haunted-field haunted:text-haunted-text';
+  'flex min-h-[60px] cursor-pointer items-center gap-3 rounded-xl bg-normal-card px-3.5 py-2.5 text-normal-text hover:bg-normal-page active:bg-normal-table-head haunted:bg-haunted-field haunted:text-haunted-text haunted:hover:bg-haunted-surface haunted:active:bg-haunted-surface';
 const CARD_OFF = 'border border-normal-muted haunted:border-haunted-border';
 const CARD_ON = 'border-2 border-normal-accent haunted:border-haunted-accent';
 

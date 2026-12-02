@@ -31,11 +31,13 @@ export interface ChipGroupProps<T extends string> {
 const CHIP_LABEL = [
   'inline-flex min-h-11 min-w-11 max-w-full cursor-pointer items-center gap-2 rounded-lg border px-4 py-2',
   'whitespace-normal break-words text-left text-base',
-  'border-slate-500 bg-white text-slate-900 hover:bg-slate-100',
+  'border-slate-500 bg-white text-slate-900 hover:bg-slate-100 active:bg-slate-200',
   'peer-checked:border-blue-800 peer-checked:bg-blue-700 peer-checked:text-white',
+  'peer-checked:hover:bg-blue-800 peer-checked:active:bg-blue-900',
   'peer-focus-visible:ring-2 peer-focus-visible:ring-blue-600 peer-focus-visible:ring-offset-2',
-  'haunted:border-haunted-border haunted:bg-haunted-field haunted:text-haunted-text haunted:hover:bg-haunted-surface',
+  'haunted:border-haunted-border haunted:bg-haunted-field haunted:text-haunted-text haunted:hover:bg-haunted-surface haunted:active:bg-haunted-surface',
   'haunted:peer-checked:border-haunted-accent haunted:peer-checked:bg-haunted-accent haunted:peer-checked:text-haunted-on-accent',
+  'haunted:peer-checked:hover:bg-haunted-accent-hover haunted:peer-checked:active:bg-haunted-accent-hover',
   'haunted:peer-focus-visible:ring-haunted-accent haunted:peer-focus-visible:ring-offset-haunted-bg',
 ].join(' ');
 

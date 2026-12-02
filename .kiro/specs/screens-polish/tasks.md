@@ -361,29 +361,29 @@ Rules that apply to every task:
     - Run `next lint`, `tsc --noEmit` and `vitest --run`. Existing Pro action and chat tests must pass.
     - _Requirements: 15.12_
 
-- [ ] 9. Haunted check
-  - [ ] 9.1 Finish the Haunted look on every screen
+- [x] 9. Haunted check
+  - [x] 9.1 Finish the Haunted look on every screen
     - Header band with moon, house and trees, 170 px on the Home_Page and 112 px elsewhere on the phone, `aria-hidden`, not covering the title or switch. Cobweb on cards, the Ghost_Icon with "No spirits caught yet." in the empty photo box, the Ghost_Trade_Label (with the real trade) above the result title, and the Fog_Layer with no pointer events.
     - Keep urgency, cost, status, error and safety text plain. Show none of the art or Haunted wording on an Emergency_Page. Haunted keeps the same section order, columns and text as Normal.
     - _Requirements: 11.1, 11.2, 11.3, 11.4, 11.5, 11.6, 11.7, 11.8, 11.9_
 
-  - [ ] 9.2 Audit hover, pressed and motion rules
+  - [x] 9.2 Audit hover, pressed and motion rules
     - Make sure every button, link, chip, Booking_Card and Filter_Chip has `hover:` and `active:` classes from the tokens. Move any motion rule into `src/app/haunted-motion.css` under `.theme-haunted`, and make sure no component file has an `animate-`, `transition` or `duration-` class. With `prefers-reduced-motion: reduce`, show no animation, transition or smooth scroll. Add no artificial delay anywhere.
     - _Requirements: 13.1, 13.2, 13.3, 13.4, 13.5, 13.6_
 
-  - [ ] 9.3 Add the remaining Haunted rows to the Contrast_Registry
+  - [x] 9.3 Add the remaining Haunted rows to the Contrast_Registry
     - Add Haunted-theme rows for the header band over the title and switch, the ghost tag, the cobweb corner text and the fog layer over text, so every new pair from tasks 1 to 8 is listed in both themes.
     - _Requirements: 11.2, 14.1, 14.2_
 
-  - [ ] 9.4 Write theme parity and Haunted tests
+  - [x] 9.4 Write theme parity and Haunted tests
     - The Haunted theme has the same section order and text as Normal on the Home_Page, Results_Page and Pro_Job_Page. Header art heights and `aria-hidden`, ghost label contains the real trade, no art on an Emergency_Page.
     - _Requirements: 11.1, 11.2, 11.5, 11.8, 11.9, 15.10, 15.11_
 
-  - [ ] 9.5 Verify task 9
+  - [x] 9.5 Verify task 9
     - Run `next lint`, `tsc --noEmit` and `vitest --run`. `sourceScan.test.ts` must pass unchanged.
     - _Requirements: 14.6, 15.12_
 
-- [ ] 10. Final checkpoint
+- [x] 10. Final checkpoint
   - Run `next lint`, `tsc --noEmit` and `vitest --run`. Check that `src/lib/safety/`, `EMERGENCY_MESSAGE` and `sourceScan.test.ts` are unchanged, and that `emergencyIrreversible.property.test.ts`, `route.emergencyOverLimit.test.ts`, the route-order tests and the `answerMapper` tests pass without edits.
   - Use the Playwright MCP server on localhost to check the Home_Page and the `/pro` access code screen at 390 px and 1280 px, in the Normal and Haunted themes. Also check the Sticky_Panel rule on the Home_Page in a window shorter than the panel: the panel scrolls with the page, is shown whole and has no inner scroll box. Record the result in `BUILD_LOG.md`.
   - List in `BUILD_LOG.md` that the owner checks the Results_Page, the booking section and the Pro_Job_Page by hand on the live site, because they need a real job and the Pro access code. Do not ask the user whether to use Playwright.

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { GuidedIntake } from '@/components/intake/GuidedIntake';
 import { SAMPLE_FAILED_MESSAGE } from '@/lib/intake/copy';
 import { SAMPLE_MANIFEST } from '@/lib/intake/sampleManifest';
@@ -97,7 +97,10 @@ describe('Sample_Button', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(fetchMock.mock.calls[0][0]).toBe(`/samples/${FIRST.file}`);
     expect(screen.getByText('1 of 5 photos')).toBeTruthy();
-    expect(screen.getAllByRole('img')).toHaveLength(1);
+    // Scoped to the "Your photos" card: the desktop-only Live_Summary (hidden below lg) also
+    // shows a thumbnail once its effect runs, and jsdom applies no CSS, so a page-wide count races.
+    const photos = screen.getByRole('region', { name: 'Your photos' });
+    expect(within(photos).getAllByRole('img')).toHaveLength(1);
   });
 
   it('does not add a file that fails validation (unsupported type)', async () => {

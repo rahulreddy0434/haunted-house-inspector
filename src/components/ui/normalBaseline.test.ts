@@ -276,6 +276,21 @@ XX.tsx, results/UrgencyMeter.tsx (new files): locked: empty lists (no own colour
  *
  * pro/ProDashboard.tsx, pro/AcceptForm.tsx, pro/DeclineForm.tsx, pro/ProEmergencyView.tsx, pro/filterChips.ts (new)
  *   unchanged: empty lists (no own colour classes; any raw colour class added later fails)
+ *
+ * screens-polish task 9.2 (Requirements 13.2, 13.3): hover and pressed colours added to every control.
+ * Expectations were edited to the new classes; nothing was loosened. Only added classes, none removed.
+ *
+ * upload/UploadStatusPanel.tsx   added: active:bg-brand-800 ("Try again" pressed colour)
+ * upload/DropZone.tsx            added: active:bg-brand-100, active:bg-brand-800, active:bg-normal-accent-hover
+ *   (secondaryButton "Use photos instead", "Try again", ADD_LABEL pressed colours)
+ * results/ResultsView.tsx        added: active:bg-normal-accent-hover (LINK and EMERGENCY_LINK)
+ * results/SlotPicker.tsx         added: active:bg-normal-table-head, hover:bg-normal-page (Booking_Card)
+ * pro/JobListItem.tsx            added: active:border-normal-accent-hover, hover:border-normal-accent (job card link)
+ * pro/PhotoGallery.tsx           added: active:ring-normal-accent-hover, hover:ring-normal-accent (thumbnail button)
+ * ui/SiteHeader.tsx              added: active:text-normal-accent-hover, hover:text-normal-accent-hover,
+ *   focus:active:text-normal-accent-hover, focus:hover:text-normal-accent-hover (logo link and skip link)
+ * Files with haunted:-only or unlisted changes (ui/styles.ts, pro/JobList.tsx, intake/ChipGroup.tsx,
+ *   ThemeToggle.tsx) have no baseline entry change.
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -344,12 +359,12 @@ const BASELINE: Record<string, string[]> = {
   ],
   'upload/DataRetentionNotice.tsx': ['bg-normal-notice', 'border-normal-notice-border', 'text-normal-accent', 'text-normal-text'],
   'upload/UploadStatusPanel.tsx': [
-    'bg-brand-700', 'bg-red-50', 'bg-slate-50', 'border-red-300', 'border-slate-300',
+    'active:bg-brand-800', 'bg-brand-700', 'bg-red-50', 'bg-slate-50', 'border-red-300', 'border-slate-300',
     'focus-visible:outline-brand-900', 'hover:bg-brand-800', 'text-brand-900', 'text-red-900',
     'text-slate-900', 'text-white',
   ],
   'upload/DropZone.tsx': [
-    'bg-brand-700', 'bg-normal-accent', 'bg-normal-card', 'bg-normal-notice',
+    'active:bg-brand-100', 'active:bg-brand-800', 'active:bg-normal-accent-hover', 'bg-brand-700', 'bg-normal-accent', 'bg-normal-card', 'bg-normal-notice',
     'bg-normal-table-head', 'bg-red-50', 'border-brand-700',
     'border-normal-accent', 'border-normal-card-border', 'border-normal-muted', 'border-red-300',
     'focus-visible:outline-brand-900', 'focus-visible:ring-normal-accent', 'hover:bg-brand-50',
@@ -363,7 +378,7 @@ const BASELINE: Record<string, string[]> = {
     'text-gray-700', 'text-gray-800', 'text-gray-900',
   ],
   'results/ResultsView.tsx': [
-    'bg-normal-accent', 'border-normal-accent-hover', 'focus-visible:ring-normal-accent',
+    'active:bg-normal-accent-hover', 'bg-normal-accent', 'border-normal-accent-hover', 'focus-visible:ring-normal-accent',
     'hover:bg-normal-accent-hover', 'text-normal-card', 'text-normal-emergency', 'text-normal-text',
   ],
   'results/IssueSummary.tsx': ['bg-normal-card', 'border-normal-card-border', 'text-normal-muted', 'text-normal-text'],
@@ -396,8 +411,8 @@ const BASELINE: Record<string, string[]> = {
   'pro/ProEmergencyView.tsx': [],
   'results/ReplyBox.tsx': [],
     'results/SlotPicker.tsx': [
-    'accent-normal-accent', 'bg-normal-card', 'border-normal-accent', 'border-normal-muted',
-    'focus-visible:ring-normal-accent', 'text-normal-accent', 'text-normal-text',
+    'accent-normal-accent', 'active:bg-normal-table-head', 'bg-normal-card', 'border-normal-accent', 'border-normal-muted',
+    'focus-visible:ring-normal-accent', 'hover:bg-normal-page', 'text-normal-accent', 'text-normal-text',
   ],
   'results/UrgencyBadge.tsx': [
     'bg-badge-emergency-bg', 'bg-badge-monitor-bg', 'bg-badge-soon-bg', 'bg-badge-urgent-bg',
@@ -406,7 +421,7 @@ const BASELINE: Record<string, string[]> = {
     'text-badge-soon-text', 'text-badge-urgent-text',
   ],
   'pro/AccessCodeForm.tsx': [],
-  'pro/JobListItem.tsx': ['focus-visible:ring-normal-accent'],
+  'pro/JobListItem.tsx': ['active:border-normal-accent-hover', 'focus-visible:ring-normal-accent', 'hover:border-normal-accent'],
   'pro/JobList.tsx': [
     'active:bg-normal-table-head', 'bg-normal-card', 'border-normal-accent', 'focus-visible:ring-normal-accent',
     'hover:bg-normal-page',
@@ -418,8 +433,8 @@ const BASELINE: Record<string, string[]> = {
   'pro/JobSections.tsx': ['bg-normal-card', 'border-normal-card-border', 'text-normal-text'],
   'pro/filterChips.ts': [],
   'pro/PhotoGallery.tsx': [
-    'bg-normal-card', 'bg-normal-table-head', 'border-normal-card-border', 'focus-visible:ring-normal-accent',
-    'text-normal-text',
+    'active:ring-normal-accent-hover', 'bg-normal-card', 'bg-normal-table-head', 'border-normal-card-border',
+    'focus-visible:ring-normal-accent', 'hover:ring-normal-accent', 'text-normal-text',
   ],
   'pro/JobFacts.tsx': [],
   'pro/ActionPanel.tsx': ['bg-normal-card-border', 'text-normal-text'],
@@ -428,7 +443,8 @@ const BASELINE: Record<string, string[]> = {
   'pro/ProChrome.tsx': [],
   'pro/ProChromeContext.tsx': [],
   'ui/SiteHeader.tsx': [
-    'bg-normal-card', 'bg-normal-text', 'border-normal-card-border', 'focus-visible:ring-normal-accent',
+    'active:text-normal-accent-hover', 'focus:active:text-normal-accent-hover', 'focus:hover:text-normal-accent-hover',
+    'hover:text-normal-accent-hover', 'bg-normal-card', 'bg-normal-text', 'border-normal-card-border', 'focus-visible:ring-normal-accent',
     'focus:bg-normal-card', 'focus:text-normal-text', 'text-normal-accent', 'text-normal-card',
   ],
   'ui/SiteFooter.tsx': ['bg-normal-card', 'border-normal-card-border', 'focus-visible:ring-normal-accent'],

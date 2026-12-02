@@ -73,7 +73,7 @@ export const PRIMARY_BUTTON =
   'border border-normal-accent bg-normal-accent text-normal-card hover:border-normal-accent-hover hover:bg-normal-accent-hover active:border-normal-accent-hover active:bg-normal-accent-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-normal-accent focus-visible:ring-offset-2 haunted:border-haunted-accent haunted:bg-haunted-accent haunted:text-haunted-on-accent haunted:hover:border-haunted-accent-hover haunted:hover:bg-haunted-accent-hover haunted:active:bg-haunted-accent-hover haunted:focus-visible:ring-haunted-accent haunted:focus-visible:ring-offset-haunted-bg';
 
 export const SECONDARY_BUTTON =
-  'border border-normal-muted bg-normal-card text-normal-text hover:bg-normal-page active:bg-normal-table-head focus:outline-none focus-visible:ring-2 focus-visible:ring-normal-accent focus-visible:ring-offset-2 haunted:border-haunted-border haunted:bg-haunted-field haunted:text-haunted-text haunted:hover:bg-haunted-surface haunted:focus-visible:ring-haunted-accent haunted:focus-visible:ring-offset-haunted-bg';
+  'border border-normal-muted bg-normal-card text-normal-text hover:bg-normal-page active:bg-normal-table-head focus:outline-none focus-visible:ring-2 focus-visible:ring-normal-accent focus-visible:ring-offset-2 haunted:border-haunted-border haunted:bg-haunted-field haunted:text-haunted-text haunted:hover:bg-haunted-surface haunted:active:bg-haunted-surface haunted:focus-visible:ring-haunted-accent haunted:focus-visible:ring-offset-haunted-bg';
 
 export const ERROR_TEXT = 'text-normal-emergency haunted:text-haunted-error';
 
