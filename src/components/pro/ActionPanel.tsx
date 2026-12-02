@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react';
 import { AcceptForm } from '@/components/pro/AcceptForm';
 import { DeclineForm } from '@/components/pro/DeclineForm';
+import { BookingCountdownLine } from '@/components/ui/BookingCountdownLine';
 import { Card } from '@/components/ui/Card';
 import { TimeText } from '@/components/ui/TimeText';
 import { BODY, ERROR_TEXT, HEADING } from '@/components/ui/styles';
@@ -133,9 +134,12 @@ export function RespondPanel({
         <div>
           <h3 className="text-sm font-bold">Booked time</h3>
           {job.bookedSlot ? (
-            <p className={BODY}>
-              <TimeText iso={job.bookedSlot} />
-            </p>
+            <>
+              <p className={BODY}>
+                <TimeText iso={job.bookedSlot} />
+              </p>
+              <BookingCountdownLine iso={job.bookedSlot} />
+            </>
           ) : null}
         </div>
       </RespondCard>

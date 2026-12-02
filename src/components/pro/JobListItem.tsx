@@ -3,6 +3,7 @@ import type { ProJobListItem } from '@/types/job';
 import { UrgencyBadge } from '@/components/results/UrgencyBadge';
 import { Cobweb } from '@/components/ui/haunted/Cobweb';
 import { TradeText } from '@/components/ui/haunted/TradeText';
+import { BookingCountdownLine } from '@/components/ui/BookingCountdownLine';
 import { TimeText } from '@/components/ui/TimeText';
 import { BODY, CARD_14, HEADING, MUTED } from '@/components/ui/styles';
 import { PRO_STATUS_LABEL } from '@/lib/jobs/copy';
@@ -40,6 +41,9 @@ export function JobListItem({ job }: JobListItemProps) {
           <TimeText iso={job.createdAt} />
           <span>{status}</span>
         </span>
+        {!emergency && job.status === 'booked' ? (
+          <BookingCountdownLine iso={job.bookedSlot} as="span" />
+        ) : null}
       </Link>
     </li>
   );

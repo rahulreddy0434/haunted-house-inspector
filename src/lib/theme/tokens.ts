@@ -1,11 +1,11 @@
 /**
- * Token names (not values) for the urgency meter, the job tracker and the Filter_Chips.
+ * Token names (not values) for the urgency badge, the job tracker and the Filter_Chips.
  * The colour values live once in tailwind.config.ts; recipes in components/ui/styles.ts turn
  * these names into classes. No hex or rgb value belongs in this file.
  */
 import type { UrgencyLevel } from '@/types/inspection';
 
-/** Tailwind colour tokens for the urgency badge and meter, as `<level>-bg` and `<level>-text`. */
+/** Tailwind colour tokens for the urgency badge, as `<level>-bg` and `<level>-text`. */
 export const URGENCY_TOKEN_NAMES = {
   monitor: { bg: 'badge-monitor-bg', text: 'badge-monitor-text' },
   soon: { bg: 'badge-soon-bg', text: 'badge-soon-text' },

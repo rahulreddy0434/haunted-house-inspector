@@ -1,4 +1,9 @@
 /*
+ * screens-polish task 11.2: removed the entry for the deleted meter component (the single
+ * Urgency_Badge replaces the meter). ui/styles.ts: removed all 12 *-badge-* classes (bg, border, text for each urgency; they existed only in the old meter colour constant, now deleted; the badge keeps
+ * them in results/UrgencyBadge.tsx). No other expectation changed.
+ */
+/*
  * screens-polish task 1.3 (Requirements 1.9, 15.2): deliberate update after task 1.2.
  *
  * Test mechanics: COLOUR_CLASS now also recognises normal-* and badge-* token colours. Without
@@ -157,7 +162,7 @@
  *   border-normal-muted, text-normal-accent, text-normal-card
  * results/TradeConfidenceCard.tsx (new file): locked: bg-normal-accent, bg-normal-card, bg-normal-table-head,
  *   border-normal-card-border, text-normal-text
-XX.tsx, results/UrgencyMeter.tsx (new files): locked: empty lists (no own colour classes)
+ * results/ListCard.tsx (new file): locked: empty list (no own colour classes)
  *
  * review follow-up, tasks 5 and 6: Booking_Card border, and raw colours moved to Normal tokens.
  * Expectations were edited to the new classes; nothing was loosened.
@@ -291,6 +296,44 @@ XX.tsx, results/UrgencyMeter.tsx (new files): locked: empty lists (no own colour
  *   focus:active:text-normal-accent-hover, focus:hover:text-normal-accent-hover (logo link and skip link)
  * Files with haunted:-only or unlisted changes (ui/styles.ts, pro/JobList.tsx, intake/ChipGroup.tsx,
  *   ThemeToggle.tsx) have no baseline entry change.
+ *
+ * screens-polish task 11.6 (Requirements 1.9, 19.16, 19.17): header logo, urgency badge, booking countdown, copy
+ * buttons. Expectations were edited to match the files; nothing was loosened. Files not listed here have the same
+ * Normal colour classes as before.
+ *
+ * ui/HeaderLogo.tsx (new file)
+ *   locked: empty list (the icon is drawn with currentColor and has no colour class of its own)
+ *
+ * ui/SiteHeader.tsx
+ *   added: none in the set. The title group (logo + title) now carries text-normal-accent (with
+ *     haunted:text-haunted-accent), so currentColor in HeaderLogo is the title colour. text-normal-accent was
+ *     already locked for this file, so the set is unchanged; the class on the title group is new.
+ *   removed: none
+ *
+ * the deleted meter component, ui/styles.ts (the old meter colour constant)
+ *   already handled in task 11.2 (see the first comment block): the file entry and the 12 *-badge-* classes
+ *   in ui/styles.ts are gone. Verified consistent: results/UrgencyBadge.tsx keeps all 12 badge classes.
+ *
+ * ui/BookingCountdownLine.tsx (new file)
+ *   locked: empty list (the colour comes from MUTED_TEXT in ui/styles.ts; no own colour class)
+ *
+ * results/BookingControls.tsx, pro/ActionPanel.tsx, pro/JobTable.tsx, pro/JobListItem.tsx
+ *   added: none. Each only mounts BookingCountdownLine, which brings no colour class of its own here.
+ *   removed: none
+ *
+ * ui/CopyIcon.tsx (new file)
+ *   locked: empty list (stroke is currentColor; no colour class)
+ *
+ * results/CopyBriefButton.tsx, results/CopyLinkButton.tsx
+ *   added: none in the set. The inline SVGs were replaced by CopyIcon, and CopyLinkButton gained
+ *     whitespace-nowrap (not a colour class). Both buttons keep the same SECONDARY_BUTTON-based colour classes.
+ *   removed: none
+ *
+ * results/ResultsView.tsx
+ *   added: none. removed: none. The old four-step meter is replaced by UrgencyBadge (its classes stay in UrgencyBadge.tsx);
+ *     the notice block is now flex-col (layout class only).
+ *
+ * The "results/ListCard.tsx (new file)" line in the task 5/6 notes above was garbled in commit bfdf173 (the file name was lost). It was recovered from that commit's diff: ListCard.tsx was the only other empty-list entry added with the then-new meter entry.
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -348,13 +391,11 @@ function normalColourClasses(relativePath: string): string[] {
 const BASELINE: Record<string, string[]> = {
   'ui/styles.ts': [
     'active:bg-normal-accent-hover', 'active:bg-normal-table-head', 'active:border-normal-accent-hover',
-    'active:text-normal-accent-hover', 'bg-badge-emergency-bg', 'bg-badge-monitor-bg', 'bg-badge-soon-bg',
-    'bg-badge-urgent-bg', 'bg-normal-accent', 'bg-normal-card', 'bg-normal-page',
-    'border-badge-emergency-bg', 'border-badge-monitor-text', 'border-badge-soon-text',
-    'border-badge-urgent-text', 'border-normal-accent', 'border-normal-card-border', 'border-normal-muted',
+    'active:text-normal-accent-hover', 'bg-normal-accent', 'bg-normal-card', 'bg-normal-page',
+    'border-normal-accent', 'border-normal-card-border', 'border-normal-muted',
     'focus-visible:ring-normal-accent', 'hover:bg-normal-accent-hover', 'hover:bg-normal-page',
-    'hover:border-normal-accent-hover', 'hover:text-normal-accent-hover', 'text-badge-emergency-text',
-    'text-badge-monitor-text', 'text-badge-soon-text', 'text-badge-urgent-text', 'text-normal-accent',
+    'hover:border-normal-accent-hover', 'hover:text-normal-accent-hover',
+    'text-normal-accent',
     'text-normal-card', 'text-normal-emergency', 'text-normal-muted', 'text-normal-text',
   ],
   'upload/DataRetentionNotice.tsx': ['bg-normal-notice', 'border-normal-notice-border', 'text-normal-accent', 'text-normal-text'],
@@ -402,7 +443,6 @@ const BASELINE: Record<string, string[]> = {
     'text-normal-accent', 'text-normal-card',
   ],
   'results/ListCard.tsx': [],
-  'results/UrgencyMeter.tsx': [],
   'results/TradeConfidenceCard.tsx': [
     'bg-normal-accent', 'bg-normal-card', 'bg-normal-table-head', 'border-normal-card-border', 'text-normal-text',
   ],
@@ -447,6 +487,9 @@ const BASELINE: Record<string, string[]> = {
     'hover:text-normal-accent-hover', 'bg-normal-card', 'bg-normal-text', 'border-normal-card-border', 'focus-visible:ring-normal-accent',
     'focus:bg-normal-card', 'focus:text-normal-text', 'text-normal-accent', 'text-normal-card',
   ],
+  'ui/HeaderLogo.tsx': [],
+  'ui/BookingCountdownLine.tsx': [],
+  'ui/CopyIcon.tsx': [],
   'ui/SiteFooter.tsx': ['bg-normal-card', 'border-normal-card-border', 'focus-visible:ring-normal-accent'],
   '../app/layout.tsx': ['bg-normal-page', 'text-normal-text'],
   'pro/AcceptForm.tsx': [],

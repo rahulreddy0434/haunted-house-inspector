@@ -131,7 +131,9 @@ describe('Property 10: Views expose exactly the allowed fields', () => {
     fc.assert(
       fc.property(arbitraryGenerated, ({ job, extraKeys }) => {
         const item = toProListItem(job);
-        expect(sorted(item)).toEqual(['createdAt', 'id', 'location', 'status', 'trade', 'urgency']);
+        const base = ['createdAt', 'id', 'location', 'status', 'trade', 'urgency'];
+        const expected = item.status === 'booked' && job.bookedSlot !== undefined ? [...base, 'bookedSlot'] : base;
+        expect(sorted(item)).toEqual([...expected].sort());
         expectNoForbidden(item, extraKeys);
         expect(proJobsResponseSchema.safeParse({ jobs: [item] }).success).toBe(true);
       }),

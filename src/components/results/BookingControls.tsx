@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { BookingCountdownLine } from '@/components/ui/BookingCountdownLine';
 import { Card } from '@/components/ui/Card';
 import { BODY, MUTED } from '@/components/ui/styles';
 import { SlotPicker } from '@/components/results/SlotPicker';
@@ -225,6 +226,7 @@ export function BookingControls({ id, polling, embedded = false }: BookingContro
             </time>
             .
           </p>
+          <BookingCountdownLine iso={view.bookedSlot} />
           <p className={MUTED}>{STATUS_SAFETY_LINE}</p>
         </div>
       ) : null}

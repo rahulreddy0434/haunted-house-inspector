@@ -3,7 +3,6 @@
  * Normal-theme colour has a `haunted:` partner. No animation or transition classes.
  */
 import type { FilterChipState } from '@/lib/theme/tokens';
-import type { UrgencyLevel } from '@/types/inspection';
 
 /** Cobweb positioning, plus a reset so space-y-* adds no top margin below the Cobweb svg (Haunted only). */
 export const CARD_SHELL = 'relative isolate overflow-hidden [&>svg+*]:!mt-0';
@@ -27,18 +26,6 @@ export const ACCENT_TEXT =
 
 export const ACCENT_BUTTON =
   'border border-normal-accent bg-normal-accent text-normal-card hover:border-normal-accent-hover hover:bg-normal-accent-hover active:border-normal-accent-hover active:bg-normal-accent-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-normal-accent focus-visible:ring-offset-2 haunted:border-haunted-accent haunted:bg-haunted-accent haunted:text-haunted-on-accent haunted:hover:border-haunted-accent-hover haunted:hover:bg-haunted-accent-hover haunted:active:bg-haunted-accent-hover haunted:focus-visible:ring-haunted-accent haunted:focus-visible:ring-offset-haunted-bg';
-
-/** Urgency_Meter step colours (Requirement 7.4). Each level has its own badge pair. */
-export const URGENCY_METER_COLORS: Record<UrgencyLevel, string> = {
-  monitor:
-    'border border-badge-monitor-text bg-badge-monitor-bg text-badge-monitor-text haunted:border-haunted-ok haunted:bg-haunted-field haunted:text-haunted-text',
-  soon:
-    'border border-badge-soon-text bg-badge-soon-bg text-badge-soon-text haunted:border-haunted-soon haunted:bg-haunted-field haunted:text-haunted-text',
-  urgent:
-    'border border-badge-urgent-text bg-badge-urgent-bg text-badge-urgent-text haunted:border-haunted-accent haunted:bg-haunted-field haunted:text-haunted-text',
-  emergency:
-    'border border-badge-emergency-bg bg-badge-emergency-bg text-badge-emergency-text haunted:border-haunted-error haunted:bg-haunted-field haunted:text-haunted-text',
-};
 
 /** Filter_Chip colours for the selected and unselected states, with hover and pressed colours. */
 export const FILTER_CHIP_COLORS: Record<FilterChipState, string> = {

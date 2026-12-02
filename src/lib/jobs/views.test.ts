@@ -33,7 +33,20 @@ function expectNoForbidden(value: unknown): void {
 }
 
 describe('toProListItem', () => {
-  it.each(OTHER_STATUSES)('maps a %s job to exactly the list fields', (status) => {
+  it('maps a booked job to the list fields plus the stored booked slot', () => {
+    const item = makeJobItem('booked');
+    const out = toProListItem(item);
+    expect(keys(out)).toEqual([...LIST_KEYS, 'bookedSlot'].sort());
+    expect(out.bookedSlot).toBe(item.bookedSlot);
+    expectNoForbidden(out);
+  });
+
+  it('leaves out the booked slot for a booked job that is an emergency', () => {
+    const out = toProListItem(makeJobItem('booked', { urgency: 'emergency' }));
+    expect(keys(out)).toEqual(LIST_KEYS);
+  });
+
+  it.each(OTHER_STATUSES.filter((s) => s !== 'booked'))('maps a %s job to exactly the list fields', (status) => {
     const item = makeJobItem(status);
     const out = toProListItem(item);
     expect(keys(out)).toEqual(LIST_KEYS);

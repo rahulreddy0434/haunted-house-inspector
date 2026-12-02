@@ -15,6 +15,7 @@ import type {
 /** The fields a list item is built from (a JobRecord also satisfies this). */
 export type ProListStored = Pick<JobRecord, 'id' | 'createdAt' | 'urgency' | 'trade' | 'status' | 'isEmergency'> & {
   answers: Pick<ContextAnswers, 'location'>;
+  bookedSlot?: JobRecord['bookedSlot'];
 };
 
 /** Emergency wins: status, urgency or isEmergency saying emergency makes the Job an emergency. */
@@ -34,6 +35,7 @@ export function toProListItem(item: ProListStored): ProJobListItem {
     trade: status === 'emergency' ? null : item.trade,
     location: item.answers.location,
     status,
+    ...(status === 'booked' && item.bookedSlot !== undefined ? { bookedSlot: item.bookedSlot } : {}),
   };
 }
 

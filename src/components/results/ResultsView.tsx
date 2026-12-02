@@ -19,7 +19,6 @@ import { emergencyReasonSentence } from "@/lib/emergency/reasons";
 import { EmergencyBanner } from "./EmergencyBanner";
 import { EmergencyReasonLine } from "./EmergencyReasonLine";
 import { UrgencyBadge } from "./UrgencyBadge";
-import { UrgencyMeter } from "./UrgencyMeter";
 import { CostRange } from "./CostRange";
 import { JobBrief } from "./JobBrief";
 import { CopyLinkButton } from "./CopyLinkButton";
@@ -105,14 +104,14 @@ function NormalResult({ id, result, urgency, markEmergency }: NormalResultProps)
   }, [applyView]);
 
   // One node per Layout_Definition slot. The order comes from RESULTS_LAYOUT.phone.
-  // Slots for the meter (5.2), tracker (5.3/6.2/6.3) and notice copy button keep their
+  // Slots for the urgency badge (11.2), tracker (5.3/6.2/6.3) and notice copy button keep their
   // existing components until those tasks replace them.
   const sections: Record<ResultsSectionId, ReactNode> = {
     "back-link": <BackLink />,
     // Tight gap (10 px) between the badge, the title and the diagnosis line, as in the mockup.
-    "urgency-meter": (
+    urgency: (
       <div className="-mb-1.5">
-        <UrgencyMeter urgency={urgency as Exclude<typeof urgency, "emergency">} />
+        <UrgencyBadge urgency={urgency} />
       </div>
     ),
     "issue-title": (
@@ -159,7 +158,7 @@ function NormalResult({ id, result, urgency, markEmergency }: NormalResultProps)
     "job-tracker": <JobTracker id={id} polling={polling} />,
     booking: <BookingControls id={id} polling={polling} />,
     "notice-copy-link": (
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+      <div className="flex flex-col gap-3">
         <p className={`text-sm ${MUTED_TEXT}`}>{RESULTS_PAGE_NOTICE}</p>
         <CopyLinkButton />
       </div>

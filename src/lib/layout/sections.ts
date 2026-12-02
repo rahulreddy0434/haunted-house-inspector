@@ -11,7 +11,7 @@ export type HomeSectionId = 'current-step' | 'inspection-panel'
 
 export type ResultsSectionId =
   | 'back-link'
-  | 'urgency-meter'
+  | 'urgency'
   | 'issue-title'
   | 'likely-diagnosis-line'
   | 'who-to-call'
@@ -62,7 +62,7 @@ export const HOME_LAYOUT: LayoutDefinition<HomeSectionId> = {
 export const RESULTS_LAYOUT: LayoutDefinition<ResultsSectionId> = {
   phone: [
     'back-link',
-    'urgency-meter',
+    'urgency',
     'issue-title',
     'likely-diagnosis-line',
     'who-to-call',
@@ -78,7 +78,7 @@ export const RESULTS_LAYOUT: LayoutDefinition<ResultsSectionId> = {
   ],
   desktop: {
     left: [
-      'urgency-meter',
+      'urgency',
       'issue-title',
       'likely-diagnosis-line',
       'who-to-call',

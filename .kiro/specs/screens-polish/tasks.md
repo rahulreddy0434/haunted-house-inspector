@@ -4,6 +4,8 @@
 
 This plan makes the live App match the eight mockups in `docs/design/`, in TypeScript on the existing Next.js stack. It changes styling, layout and small interactions, plus one safety addition (the saved Emergency_Rule and Emergency_Source, Requirement 18). The parent tasks follow the order set in the requirements: tokens and fonts, header and footer, emergency reason, home, result, booking and tracker, Pro list, Pro job page, Haunted check, final checkpoint.
 
+Task 11 (added after the Dec 2 feedback, Requirement 19 and the new Requirement 7) supersedes the Urgency_Meter of tasks 5.2 and 5.8 with a single Urgency_Badge, and adds the header logo, the booking countdown and the Copy_Link_Button restyle. Tasks 1 to 10 are done and are not renumbered.
+
 Rules that apply to every task:
 
 - Do not edit `src/lib/safety/`, `EMERGENCY_MESSAGE` or `src/components/sourceScan.test.ts`. `sourceScan.test.ts` must pass unchanged at the end of every parent task, so no component file may contain a hex or rgb colour, an `animate-`, `transition` or `duration-` class.
@@ -25,6 +27,7 @@ Rules that apply to every task:
     - _Requirements: 1.3, 1.4, 1.5, 1.6, 1.7_
 
   - [x] 1.2 Define the Normal_Palette Theme_Tokens and recipes
+    - Note: `URGENCY_METER_COLORS` and the urgency meter token names below are removed by task 11.2. `URGENCY_BADGE_COLORS` stays.
     - In `tailwind.config.ts`, add `theme.extend.colors.normal` with `page #F6F7F9`, `card #FFFFFF`, `card-border #D9DEE5`, `text #18212B`, `muted #55606E`, `accent #1F5FA8`, `accent-hover #174A84` and `emergency #B42318`. Add the 14 px card radius token. Set `fontFamily.sans` to `var(--font-body)`, `system-ui`, `sans-serif`. Leave the `haunted.*` tokens unchanged.
     - Add the urgency badge colours (Soon `#FEF0C7` on `#7A4F01`, Urgent `#FCE3D3` on `#9A3412`, Monitor `#DCF5E6` on `#14532D`, Emergency `#B42318` on `#FFFFFF`) and the table header `#EEF1F5`, emergency row `#FEF3F2` and notice `#EEF4FB` / `#C9DAEE` colours as tokens.
     - Create `src/lib/theme/tokens.ts` with typed constants for the urgency meter, tracker and Filter_Chip token names.
@@ -215,16 +218,19 @@ Rules that apply to every task:
 
 - [x] 5. Result page, with the desktop columns
   - [x] 5.1 Rebuild the result sections in the mockup order
+    - Note: the `urgency-meter` slot named below is now the single Urgency_Badge slot (`urgency`), changed by task 11.2.
     - In `ResultsView.tsx` (`NormalResult`), render in this order: "Start a new inspection" link with a back arrow, issue `h1`, "This is a likely diagnosis, not a certain one.", the "Who to call" and "AI confidence in this diagnosis" card (two values side by side at 390 px, confidence bar filled to the percentage, "~<n>%"), the "Likely cost" card (28 px, weight 700, existing `CostRange` format, "rough range, not a quote" below), job brief with the 44 px "Copy job brief" button, questions, safe things, the Chat_Panel, the Job_Tracker, the booking section, the Results_Page_Notice with the Copy_Link_Button, and the Help_Section last. Order is read from `RESULTS_LAYOUT.phone`. The tracker, booking and notice are mounted by tasks 5.3 and 6.2 to 6.3 in their slots of this order.
     - Keep all safety text and no do-it-yourself steps for gas or electrical work.
     - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.10, 4.11, 4.12_
 
   - [x] 5.2 Add the Urgency_Meter
+    - **Superseded by task 11.2.** Requirement 7 now asks for one Urgency_Badge and no four-step meter. This task is kept as history; task 11.2 removes the meter.
     - Create `src/lib/jobs/urgencyMeter.ts` (`URGENCY_METER_STEPS`, `currentMeterIndex`) and `src/components/results/UrgencyMeter.tsx`: four steps, the Urgency_Badge on the current one, `aria-current="step"`, a visible mark and the text label on every step.
     - Mount it in `NormalResult` above the title, never in the emergency branch. In the Haunted theme keep the plain wording and badge colours.
     - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5, 7.6_
 
   - [x] 5.3 Add the Copy_Link_Button and notice
+    - Note: the button's look and placement (secondary button, shared copy icon, under the notice) are changed by task 11.5.
     - Create `src/components/results/CopyLinkButton.tsx`: 44 px high, accessible name "Copy link to this page", copies the current page address, shows "Link copied" in an `aria-live="polite"` element for at least 2 seconds, and on failure shows the Copy_Fallback_Box with the address selected (reuse the pattern in `JobBrief.tsx`).
     - Place it beside the Results_Page_Notice with the exact text from `chat-and-help`. Keep "Start a new inspection" above the Help_Section as before. Render none of this on an Emergency_Page.
     - _Requirements: 4.5, 4.6, 4.7, 4.8, 4.9_
@@ -242,15 +248,18 @@ Rules that apply to every task:
     - _Requirements: 1.9, 15.2_
 
   - [x] 5.7 Add result page rows to the Contrast_Registry
+    - Note: any Urgency_Meter step rows are replaced by Urgency_Badge rows as part of task 11.2 and 11.6.
     - Add rows for the Urgency_Meter steps, the confidence bar, the cost card, the Copy_Link_Button and "Link copied" text, in both themes.
     - _Requirements: 14.1, 14.2_
 
   - [ ]* 5.8 Write property test for the Urgency_Meter
+    - **Superseded by task 11.2.** The meter and this test are removed there. Property 2 is now "The Urgency_Badge shows the label and colours of its urgency and no other", covered by the badge tests of task 11.2.
     - **Property 2: Urgency_Meter marks exactly one current step matching the label**
     - New file `src/lib/jobs/urgencyMeter.property.test.ts`.
     - **Validates: Requirements 7.3, 7.7**
 
   - [x] 5.9 Write unit tests for the result page
+    - Note: the meter parts of these tests are removed or replaced by task 11.2.
     - Section order from `RESULTS_LAYOUT` (phone order ends: safe things, chat, tracker, booking, notice with copy link, help; back-link + left + right + help equals phone; the rendered DOM follows it). The four meter labels and the visible label. Copy_Link_Button copied text, "Link copied" for at least 2 seconds with fake timers, fallback box on rejection. No copy button, notice, tracker, meter, chat or help section on an Emergency_Page. Emergency page content and order.
     - _Requirements: 4.5, 4.6, 4.9, 5.1, 5.2, 15.4, 15.6, 15.9_
 
@@ -390,12 +399,65 @@ Rules that apply to every task:
   - Ensure all tests pass, ask the user if questions arise.
   - _Requirements: 14.5, 14.6, 15.1, 15.12, 15.13, 15.14, 17.9, 18.6, 18.16_
 
+- [x] 11. Feedback changes (Dec 2)
+  - [x] 11.1 Add the Header_Logo to the header
+    - Create `src/components/ui/HeaderLogo.tsx`: an inline `<svg>` with the house outline copied from `src/app/icon.svg`, 24 px wide and high, drawn with `currentColor`, with `aria-hidden="true"` and `focusable="false"`. Add no file type, image import or package.
+    - In `src/components/ui/SiteHeader.tsx`, render the logo to the left of the title on every page, in both themes. The title text stays the accessible name. On an Emergency_Page the header keeps its plain structure (no Haunted_Switch, no Haunted_Art) and still shows the logo and the title. Give the logo no `haunted:` class.
+    - Write tests: the logo is present on a normal page and on an Emergency_Page header, is `aria-hidden`, and the title is still the accessible name.
+    - Note: `normalBaseline.test.ts` is updated for the changed header classes in task 11.6, so run only the new tests here.
+    - _Requirements: 19.1, 19.2, 19.3, 19.4, 19.15_
+
+  - [x] 11.2 Replace the Urgency_Meter with the single Urgency_Badge
+    - In `NormalResult` (`ResultsView.tsx`), render one `UrgencyBadge` (text label and visible mark, colours from `URGENCY_BADGE_COLORS`) in the `urgency` slot of `RESULTS_LAYOUT`, in place of the `UrgencyMeter`. Rename the slot id from `urgency-meter` to `urgency` in `src/lib/layout/sections.ts` and wherever it is read, and keep the phone and desktop orders otherwise unchanged. Never render it in the emergency branch.
+    - Delete `src/components/results/UrgencyMeter.tsx`, `src/lib/jobs/urgencyMeter.ts`, `URGENCY_METER_COLORS` in `src/components/ui/styles.ts`, the matching entries in `src/lib/theme/tokens.ts` if only the meter uses them, `UrgencyMeter.test.tsx`, the optional `src/lib/jobs/urgencyMeter.property.test.ts` of task 5.8 if it exists, and the meter parts of `ResultsView.layout.test.tsx`. Remove any meter rows from `src/lib/haunted/contrastRegistry.ts`.
+    - Update every other test that mentions the four steps or the meter (search for `UrgencyMeter`, `urgencyMeter`, `urgency-meter`, `URGENCY_METER` and the four step labels) and name each updated file in the task notes.
+    - Write a badge test per urgency (Monitor, Soon, Urgent): exactly one badge in the `urgency` slot, its text label, a visible mark, that urgency's colour classes, no other urgency label, no four-step display, and never the "Emergency" label on a normal result. No badge in the `urgency` slot on an Emergency_Page.
+    - Note: the Normal_Baseline_Test is updated in task 11.6.
+    - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.8, 19.5, 19.16_
+
+  - [x] 11.3 Add the Countdown_Function
+    - Create `src/lib/jobs/bookingCountdown.ts` with the pure function `bookingCountdownText(bookedIso: string, now: Date, timeZone?: string)` and the `BookingCountdownText` type. Return "The booked time has passed." when the booked instant is earlier than `now`. Otherwise compare calendar dates in the viewer's zone, taken from `Intl.DateTimeFormat` parts and turned into day numbers with `Date.UTC`, and return "Today", "Tomorrow" or "In N days" (N is 2 or more). Do not divide a difference of instants by 24 hours. Throw a `RangeError` for an unparseable string. No network call and no stored data.
+    - Write unit tests: today, tomorrow (including a time just after midnight with now late the evening before), several days ahead, a passed time, a booked time across a daylight saving change (for example `America/Toronto`, spring and autumn, expecting "Tomorrow"), and an explicit `timeZone` that changes the calendar day of the same instants.
+    - _Requirements: 19.10, 19.11, 19.12, 19.15_
+
+  - [x] 11.4 Show the Booking_Countdown_Line
+    - Create `src/hooks/useBookingCountdown.ts`: returns `undefined` on the server and on the first client render, then sets the text in a `useEffect` after mount from `bookingCountdownText(bookedIso, new Date())`. It catches a `RangeError` and returns `undefined`. No timer and no polling.
+    - Show the line, when the hook returns text, directly under the booked time in `BookingControls.tsx` (homeowner confirmation, before the Status_Safety_Line); under the booked slot in the `RespondPanel` booked summary in `ActionPanel.tsx`; and in the Status column of `JobTable.tsx` and the status line of `JobListItem.tsx` as the text "Booked" with the line under it, for booked jobs with a booked slot only. If the Pro list item shape lacks the booked slot, add the existing `bookedSlot` field to the list item view and its schema as a read-only addition to the response. Change no route logic, no stored data and no status rule.
+    - Render the line for the `booked` status only, so no emergency page or emergency row shows it. Use plain text in both themes.
+    - Write tests: the line shows in all four places for a booked job; it is absent for every other status and on every Emergency_Page and emergency row; the hook returns `undefined` on the first render (no hydration mismatch); the three places show the same text for the same input.
+    - Note: the Normal_Baseline_Test is updated in task 11.6.
+    - _Requirements: 19.6, 19.7, 19.8, 19.9, 19.11, 19.12, 19.15_
+
+  - [x] 11.5 Restyle the Copy_Link_Button
+    - In `src/components/results/CopyLinkButton.tsx`, draw the button as a secondary button with the same class recipe and the same copy icon as `CopyBriefButton` (share one `CopyIcon` and one secondary-button recipe in `styles.ts` if they are not shared yet). Use the label "Copy link to this page" on one line (`whitespace-nowrap`) and a height of at least 44 px. Keep the "Link copied" message in an `aria-live="polite"` element for at least 2 seconds and keep the `Copy_Fallback_Box` on a rejected `writeText`.
+    - Place it directly under the Results_Page_Notice inside the `notice-copy-link` section, so in the DOM the notice text comes first.
+    - Update `CopyLinkButton` tests (label, icon, height, "Link copied" with fake timers, fallback box) and the layout tests in `ResultsView.layout.test.tsx` and the `RESULTS_LAYOUT` tests that read the notice and button order. Name each updated test file in the task notes.
+    - Note: the Normal_Baseline_Test is updated in task 11.6.
+    - _Requirements: 4.5, 4.6, 4.7, 4.8, 19.13, 19.14_
+
+  - [x] 11.6 Update the Normal_Baseline_Test and the Contrast_Registry
+    - In `src/components/ui/normalBaseline.test.ts`, update the locked Normal-theme classes on purpose for every file changed in 11.1 to 11.5 (`SiteHeader.tsx`, `HeaderLogo.tsx`, the removed meter files, `UrgencyBadge.tsx`, `BookingControls.tsx`, `ActionPanel.tsx`, `JobTable.tsx`, `JobListItem.tsx`, `CopyLinkButton.tsx`, `styles.ts`). List each added, removed or renamed class per file in the top comment of the test.
+    - In `src/lib/haunted/contrastRegistry.ts`, add rows in both themes for the Header_Logo on the header background, the Booking_Countdown_Line text on its background, and the Copy_Link_Button text and border on its background. The existing registry property test must pass over the new rows unchanged.
+    - _Requirements: 1.9, 14.1, 14.2, 19.16, 19.17_
+
+  - [x] 11.7 Verify task 11
+    - Run `next lint`, `tsc --noEmit`, `vitest --run` and `next build`. Fix any failure.
+    - Check that `src/components/sourceScan.test.ts`, `src/lib/safety/` and `EMERGENCY_MESSAGE` are unchanged and passing, that no meter file or reference is left, and that `package.json` has no new package.
+    - _Requirements: 14.5, 14.6, 15.12, 19.18_
+
+  - [ ]* 11.8 Write property test for the Countdown_Function
+    - **Property 11: The Countdown_Function counts calendar days in the viewer's zone**
+    - New file `src/lib/jobs/bookingCountdown.property.test.ts`. Generate pairs of instants and zones from `fc.constantFrom('UTC','America/Toronto','Europe/London','Australia/Sydney','Pacific/Auckland')`, with extra instants within two days of each zone's daylight saving change. The oracle is an independent calendar-date comparison built from `Intl.DateTimeFormat` parts.
+    - **Validates: Requirements 19.10, 19.15**
+
 ## Notes
 
 - Tasks marked with `*` are optional new tests and can be skipped for a faster MVP.
 - Updates to existing tests (baseline, contrast registry, guided-intake chip-group tests, changed response shapes) are required because the suite fails without them.
 - The safety and emergency-page tests (3.7 to 3.11, 3.13, 5.9 and 9.4) are required, not optional.
-- Each task references requirements for traceability. Property tests map to Properties 1 to 10 in the design.
+- Each task references requirements for traceability. Property tests map to Properties 1 to 11 in the design. Property 2 is now the Urgency_Badge property (task 11.2 covers it with per-urgency tests; the optional meter property test of task 5.8 is superseded and removed).
+- Task 11 is the Dec 2 feedback round. Tasks 11.1, 11.2, 11.4 and 11.5 change Normal-theme classes, so `normalBaseline.test.ts` may fail between those tasks until task 11.6 updates it on purpose. Run the new tests of each task while working, and the full suite in 11.6 and 11.7.
+- Task 11.8 is optional and listed last by number, but runs before the verify task 11.7 in the dependency graph.
 
 ## Task Dependency Graph
 
@@ -447,7 +509,12 @@ Rules that apply to every task:
     { "id": 42, "tasks": ["9.2"] },
     { "id": 43, "tasks": ["9.3", "9.4"] },
     { "id": 44, "tasks": ["9.5"] },
-    { "id": 45, "tasks": ["10"] }
+    { "id": 45, "tasks": ["10"] },
+    { "id": 46, "tasks": ["11.1", "11.3"] },
+    { "id": 47, "tasks": ["11.2", "11.4", "11.8"] },
+    { "id": 48, "tasks": ["11.5"] },
+    { "id": 49, "tasks": ["11.6"] },
+    { "id": 50, "tasks": ["11.7"] }
   ]
 }
 ```

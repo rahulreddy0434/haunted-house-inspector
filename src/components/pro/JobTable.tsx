@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { ProJobListItem } from '@/types/job';
 import { UrgencyBadge } from '@/components/results/UrgencyBadge';
+import { BookingCountdownLine } from '@/components/ui/BookingCountdownLine';
 import { TimeText } from '@/components/ui/TimeText';
 import { ACCENT_TEXT, CARD_14 } from '@/components/ui/styles';
 import { PRO_STATUS_LABEL } from '@/lib/jobs/copy';
@@ -70,7 +71,12 @@ export function JobTable({ jobs }: JobTableProps) {
                 <td className={CELL}>
                   <TimeText iso={job.createdAt} />
                 </td>
-                <td className={`${CELL} font-medium`}>{status}</td>
+                <td className={`${CELL} font-medium`}>
+                  {status}
+                  {!emergency && job.status === 'booked' ? (
+                    <BookingCountdownLine iso={job.bookedSlot} />
+                  ) : null}
+                </td>
               </tr>
             );
           })}

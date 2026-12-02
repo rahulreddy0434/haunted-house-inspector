@@ -3,6 +3,7 @@
 import { useCallback } from "react";
 import { useCopyText } from "@/hooks/useCopyText";
 import { SECONDARY_BUTTON } from "@/components/ui/styles";
+import { CopyIcon } from "@/components/ui/CopyIcon";
 
 export interface CopyBriefButtonProps {
   /** The job brief text to copy. */
@@ -25,20 +26,7 @@ export function CopyBriefButton({ jobBrief }: CopyBriefButtonProps) {
         onClick={handleCopy}
         className={`flex min-h-[44px] items-center gap-2 self-start rounded-[10px] px-3.5 text-sm font-semibold ${SECONDARY_BUTTON}`}
       >
-        <svg
-          aria-hidden="true"
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <rect x="9" y="9" width="11" height="11" rx="2" />
-          <path d="M5 15V5a2 2 0 0 1 2-2h8" />
-        </svg>
+        <CopyIcon />
         Copy job brief
       </button>
 

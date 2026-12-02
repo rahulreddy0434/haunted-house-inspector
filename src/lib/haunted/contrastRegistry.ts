@@ -232,20 +232,20 @@ export const CONTRAST_REGISTRY: readonly ColourPair[] = [
   H('H-72', 'body', 'haunted.text', 'haunted.field', 'Empty drop area: title while dragging'),
   H('H-73', 'body', 'haunted.muted', 'haunted.field', 'Empty drop area: hint text while dragging'),
   H('H-74', 'non-text', 'haunted.accent', 'haunted.field', 'Empty drop area: dashed border while dragging'),
-  // Result page (screens-polish task 5.7): Urgency_Meter steps (UrgencyMeter.tsx, URGENCY_METER_COLORS).
-  N('N-88', 'body', 'badge.monitor-text', 'badge.monitor-bg', 'Urgency meter: Monitor step text'),
-  N('N-89', 'body', 'badge.soon-text', 'badge.soon-bg', 'Urgency meter: Soon step text'),
-  N('N-90', 'body', 'badge.urgent-text', 'badge.urgent-bg', 'Urgency meter: Urgent step text'),
-  N('N-91', 'body', 'badge.emergency-text', 'badge.emergency-bg', 'Urgency meter: Emergency step text'),
-  N('N-92', 'non-text', 'badge.monitor-text', 'normal.card', 'Urgency meter: Monitor step border against a card'),
-  N('N-93', 'non-text', 'badge.soon-text', 'normal.card', 'Urgency meter: Soon step border against a card'),
-  N('N-94', 'non-text', 'badge.urgent-text', 'normal.card', 'Urgency meter: Urgent step border against a card'),
-  N('N-95', 'non-text', 'badge.emergency-bg', 'normal.card', 'Urgency meter: Emergency step fill and border against a card'),
-  H('H-75', 'body', 'haunted.text', 'haunted.field', 'Urgency meter: step text (all four steps)'),
-  H('H-76', 'non-text', 'haunted.ok', 'haunted.field', 'Urgency meter: Monitor step border'),
-  H('H-77', 'non-text', 'haunted.soon', 'haunted.field', 'Urgency meter: Soon step border'),
-  H('H-78', 'non-text', 'haunted.accent', 'haunted.field', 'Urgency meter: Urgent step border'),
-  H('H-79', 'non-text', 'haunted.error', 'haunted.field', 'Urgency meter: Emergency step border'),
+  // Result page (screens-polish task 5.7): former four-step meter (removed in task 11.2; the Urgency_Badge rows below remain).
+  N('N-88', 'body', 'badge.monitor-text', 'badge.monitor-bg', 'Urgency badge: Monitor text'),
+  N('N-89', 'body', 'badge.soon-text', 'badge.soon-bg', 'Urgency badge: Soon text'),
+  N('N-90', 'body', 'badge.urgent-text', 'badge.urgent-bg', 'Urgency badge: Urgent text'),
+  N('N-91', 'body', 'badge.emergency-text', 'badge.emergency-bg', 'Urgency badge: Emergency text'),
+  N('N-92', 'non-text', 'badge.monitor-text', 'normal.card', 'Urgency badge: Monitor border against a card'),
+  N('N-93', 'non-text', 'badge.soon-text', 'normal.card', 'Urgency badge: Soon border against a card'),
+  N('N-94', 'non-text', 'badge.urgent-text', 'normal.card', 'Urgency badge: Urgent border against a card'),
+  N('N-95', 'non-text', 'badge.emergency-bg', 'normal.card', 'Urgency badge: Emergency fill and border against a card'),
+  H('H-75', 'body', 'haunted.text', 'haunted.field', 'Urgency badge: text (all urgency levels)'),
+  H('H-76', 'non-text', 'haunted.ok', 'haunted.field', 'Urgency badge: Monitor border'),
+  H('H-77', 'non-text', 'haunted.soon', 'haunted.field', 'Urgency badge: Soon border'),
+  H('H-78', 'non-text', 'haunted.accent', 'haunted.field', 'Urgency badge: Urgent border'),
+  H('H-79', 'non-text', 'haunted.error', 'haunted.field', 'Urgency badge: Emergency border'),
   // Result page: Trade/confidence card (TradeConfidenceCard.tsx).
   N('N-96', 'body', 'normal.text', 'normal.card', 'Trade and confidence card: values'),
   N('N-97', 'body', 'normal.muted', 'normal.card', 'Trade and confidence card: labels'),
@@ -421,6 +421,19 @@ export const CONTRAST_REGISTRY: readonly ColourPair[] = [
   N('N-162', 'body', 'brand.800', 'brand.100', 'DropZone secondary button: pressed text'),
   N('N-163', 'non-text', 'brand.700', 'brand.50', 'DropZone secondary button: border against its hover fill'),
   N('N-164', 'non-text', 'brand.700', 'brand.100', 'DropZone secondary button: border against its pressed fill'),
+  // Task 11.6. Header_Logo (HeaderLogo.tsx): drawn with currentColor, so its colour is the title colour (N-49, H-38,
+  // H-125). The Haunted rows use the same backgrounds as the header title rows: the page fill and the band art.
+  N('N-165', 'non-text', 'normal.accent', 'normal.card', 'Header logo against the header background'),
+  H('H-161', 'non-text', 'haunted.accent', 'haunted.bg', 'Header logo against the header fill'),
+  H('H-162', 'non-text', 'haunted.accent', 'haunted.surface', 'Header logo over the band art'),
+  // Booking_Countdown_Line (BookingCountdownLine.tsx, MUTED_TEXT): Pro table cell and job card, Pro booked summary
+  // (cards), and the homeowner confirmation box. It never shows on an emergency row.
+  N('N-166', 'body', 'normal.muted', 'normal.card', 'Booking countdown line: Pro table cell, job card and booked summary'),
+  N('N-167', 'body', 'normal.muted', 'badge.monitor-bg', 'Booking countdown line: homeowner booking confirmation box'),
+  H('H-163', 'body', 'haunted.muted', 'haunted.surface', 'Booking countdown line: table cell, job card, booked summary and confirmation box'),
+  // Copy_Link_Button (CopyLinkButton.tsx, SECONDARY_BUTTON, on the page in the notice section): the pairs already
+  // exist, so no row is added. Text N-102 and H-03; border N-135 (normal.muted on the page) and H-25; hover and
+  // pressed N-133, N-134, H-149 and H-150.
 ];
 
 export { minimumFor };

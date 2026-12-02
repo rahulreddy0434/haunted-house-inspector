@@ -144,7 +144,7 @@ describe('Results page order', () => {
 
       expectInOrder([
         ['Start a new inspection', pageLink(holder)],
-        ['urgency', holder.querySelector('[data-section="urgency-meter"]')],
+        ['urgency', holder.querySelector('[data-section="urgency"]')],
         ['heading', holder.querySelector('h1')],
         ['likely diagnosis note', textElement(holder, 'This is a likely diagnosis')],
         ['trade and confidence', holder.querySelector('section[aria-label="Trade and confidence"]')],

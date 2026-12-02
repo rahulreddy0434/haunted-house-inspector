@@ -1,10 +1,10 @@
-﻿# Requirements Document
+# Requirements Document
 
 ## Introduction
 
 The screens-polish feature makes the live App look like the eight mockups in `docs/design/` (screens 1 to 8), on a phone (390 px wide) and on a desktop (1280 px and wider). Each mockup is a `.dc.html` file with inline styles. The App copies the spacing, sizes, colours, corner radii, wording and order of the mockups, except where Requirement 12 lists a deliberate difference. Where a later spec already decided something, the later spec wins over the mockup.
 
-The feature changes how screens look and how sections are arranged. It also adds a few interactive touches (a job tracker, an urgency meter, filter chips, a copy-link button, dropdowns on Step 2 and a live summary on desktop) and one small safety addition: the App saves and shows which emergency rule fired (Requirement 18).
+The feature changes how screens look and how sections are arranged. It also adds a few interactive touches (a job tracker, filter chips, a copy-link button, a booking countdown, dropdowns on Step 2 and a live summary on desktop) and one small safety addition: the App saves and shows which emergency rule fired (Requirement 18).
 
 The mockups map to screens as follows (from `docs/design/README.md`): Main = home (screen 1), Result = normal result (2), Emergency = emergency result (3), Booking = pick a time (4), ProJobs = Pro job list (5), ProJob = Pro job page (6), HauntedHome (7) and HauntedResult (8) = Haunted mode.
 
@@ -12,7 +12,7 @@ Safety comes first. The fixed `EMERGENCY_MESSAGE`, the emergency rules of `safet
 
 ### Delivery constraints
 
-- The later tasks phase orders the parent tasks as: (1) tokens and fonts, (2) header and footer, (3) emergency reason, (4) home (with the Step 2 dropdowns and the desktop columns), (5) result (with the desktop columns), (6) booking and tracker, (7) Pro list, (8) Pro job page, (9) Haunted check, (10) final checkpoint.
+- The later tasks phase orders the parent tasks as: (1) tokens and fonts, (2) header and footer, (3) emergency reason, (4) home (with the Step 2 dropdowns and the desktop columns), (5) result (with the desktop columns), (6) booking and tracker, (7) Pro list, (8) Pro job page, (9) Haunted check, (10) feedback changes of Requirement 19, (11) final checkpoint.
 - Each parent task leaves the App working: `next lint`, `tsc --noEmit` and `vitest --run` pass at the end of each parent task.
 - No code is written in the requirements and design phases.
 - The Step 2 dropdown change (Requirement 16) changes the `guided-intake` spec. The update of the guided-intake requirements, design and tasks documents is listed as work in this spec's tasks. This requirements document does not rewrite any other spec.
@@ -87,8 +87,8 @@ Safety comes first. The fixed `EMERGENCY_MESSAGE`, the emergency rules of `safet
 - **Emergency_Reason_Sentence**: The one fixed sentence that belongs to an Emergency_Rule (Requirement 18).
 - **Emergency_Reasons_File**: The one new constants file in `src/lib/emergency/` that holds the four Emergency_Reason_Sentences.
 - **Urgency**: One of `monitor`, `soon`, `urgent`, `emergency`, shown as the labels Monitor, Soon, Urgent and Emergency.
-- **Urgency_Badge**: The existing `UrgencyBadge` component.
-- **Urgency_Meter**: The 4-step meter (Monitor, Soon, Urgent, Emergency) that carries the Urgency_Badge on the Results_Page.
+- **Urgency_Badge**: The existing `UrgencyBadge` component: one badge that shows the text label of one Urgency, a visible mark and the badge colours.
+- **Urgency_Badge_Slot**: The place on the Results_Page, above the likely issue title, where the single Urgency_Badge of the result is shown (Requirement 7).
 - **Job_Status**: One of `new`, `info_requested`, `accepted`, `declined`, `booked`, `emergency`, as defined in `pro-dashboard-and-booking`.
 - **Status_Panel**: The Results_Page component of `pro-dashboard-and-booking` that polls the status every 30 seconds, shows the status text and the Refresh button, the offered time slots and the booking confirmation.
 - **Job_Tracker**: The Results_Page element that shows the four steps Result, Tradesperson reviewing, Pick a time and Booked, the status text, "Updates every 30 seconds." and the Refresh button (Requirement 6).
@@ -96,7 +96,7 @@ Safety comes first. The fixed `EMERGENCY_MESSAGE`, the emergency rules of `safet
 - **Chat_Panel**: The chat component of `chat-and-help`.
 - **Help_Section**: The "Need help? Contact us" section of `chat-and-help`.
 - **Results_Page_Notice**: The line "Anyone with this page's link can see it and send messages in the chat. Your photos and messages are deleted after 30 days." (`chat-and-help` Requirement 9, criterion 8).
-- **Copy_Link_Button**: The button "Copy link to this page" placed beside the Results_Page_Notice.
+- **Copy_Link_Button**: The secondary button "Copy link to this page", placed under the Results_Page_Notice and drawn like the "Copy job brief" button (Requirement 19).
 - **Copy_Fallback_Box**: A read-only text box that shows the page address, selected, when copying fails (the same pattern as the "Copy job brief" button).
 - **Guided_Intake**: The three-step flow of `guided-intake` on the Home_Page.
 - **Step**: One of Step 1 "Safety check and photos", Step 2 "A few quick questions", Step 3 "Review and send".
@@ -122,6 +122,10 @@ Safety comes first. The fixed `EMERGENCY_MESSAGE`, the emergency rules of `safet
 - **Ghost_Trade_Label**: The label "<Ghost_Name> (<Trade_Display_Text>)", as defined in `haunted-mode`.
 - **Haunted_Art**: The Header_Silhouette, Cobweb, Fog_Layer and Ghost_Icon of `haunted-mode`.
 - **Pro_Cookie**: The signed `hhi_pro` cookie of `pro-dashboard-and-booking`.
+- **Header_Logo**: The small house outline from `src/app/icon.svg`, drawn about 24 px wide with `currentColor`, to the left of the title in the Site_Header.
+- **Booking_Countdown_Line**: The one display-only line under a booked time that says "Today", "Tomorrow", "In N days" or "The booked time has passed."
+- **Countdown_Function**: The one pure function that computes the Booking_Countdown_Line from a booked time, the current time and a time zone.
+- **Viewer_Time_Zone**: The time zone of the browser that shows the page.
 
 ## Requirements
 
@@ -185,15 +189,15 @@ Safety comes first. The fixed `EMERGENCY_MESSAGE`, the emergency rules of `safet
 
 #### Acceptance Criteria
 
-1. THE Results_Page SHALL show its sections for a non-emergency job in this order in the Phone_Layout, from the top: the "Start a new inspection" link with a back arrow; the Urgency_Meter; the likely issue as the page `h1`; the line "This is a likely diagnosis, not a certain one."; the "Who to call" and "AI confidence in this diagnosis" card; the "Likely cost" card; the "Job brief for the tradesperson" card with the "Copy job brief" button; the "Questions a tradesperson may ask" card; the "Safe things you can do now" card; the Chat_Panel; the Job_Tracker; the booking section; the Results_Page_Notice with the Copy_Link_Button beside it; and the Help_Section.
+1. THE Results_Page SHALL show its sections for a non-emergency job in this order in the Phone_Layout, from the top: the "Start a new inspection" link with a back arrow; the Urgency_Badge in the Urgency_Badge_Slot; the likely issue as the page `h1`; the line "This is a likely diagnosis, not a certain one."; the "Who to call" and "AI confidence in this diagnosis" card; the "Likely cost" card; the "Job brief for the tradesperson" card with the "Copy job brief" button; the "Questions a tradesperson may ask" card; the "Safe things you can do now" card; the Chat_Panel; the Job_Tracker; the booking section; the Results_Page_Notice with the Copy_Link_Button under it; and the Help_Section.
 2. THE "Who to call" and "AI confidence in this diagnosis" card SHALL show the two values side by side at 390 px, and SHALL show a confidence bar that fills in proportion to the confidence percentage, next to the "~<n>%" text.
 3. THE "Likely cost" card SHALL show the cost range in large text (28 px, weight 700) in the existing `CostRange` text format, and the text "rough range, not a quote" directly below it.
 4. THE Results_Page SHALL show the confidence level as text and SHALL NOT present the diagnosis as certain.
 5. WHEN the Homeowner activates the Copy_Link_Button, THE Results_Page SHALL copy the address of the current page to the clipboard and SHALL show the text "Link copied" in an element with `aria-live="polite"` for at least 2 seconds.
 6. IF copying the page address fails, THEN THE Results_Page SHALL show the Copy_Fallback_Box with the page address selected, so that the Homeowner can copy it by hand, and SHALL show no "Link copied" text.
 7. THE Copy_Link_Button SHALL be at least 44 px high and SHALL have the accessible name "Copy link to this page".
-8. THE Results_Page SHALL show the Results_Page_Notice with exactly the text of `chat-and-help` Requirement 9, criterion 8, and the Copy_Link_Button beside it, and SHALL keep the "Start a new inspection" link above the Help_Section as `chat-and-help` Requirement 10 requires.
-9. WHILE a view is an Emergency_Page, THE Results_Page SHALL render no Copy_Link_Button, no Results_Page_Notice, no Job_Tracker, no Urgency_Meter, no Chat_Panel and no Help_Section.
+8. THE Results_Page SHALL show the Results_Page_Notice with exactly the text of `chat-and-help` Requirement 9, criterion 8, and the Copy_Link_Button under it (Requirement 19, criterion 12), and SHALL keep the "Start a new inspection" link above the Help_Section as `chat-and-help` Requirement 10 requires.
+9. WHILE a view is an Emergency_Page, THE Results_Page SHALL render no Copy_Link_Button, no Results_Page_Notice, no Job_Tracker, no Urgency_Badge in the Urgency_Badge_Slot, no Chat_Panel and no Help_Section.
 10. THE Results_Page SHALL show the "Copy job brief" button at least 44 px high, and WHEN activated, SHALL copy the job brief text, show a confirmation, and show a Copy_Fallback_Box when copying fails, as it does today.
 11. THE Results_Page SHALL keep every existing safety text: "rough range, not a quote", the confidence level, and no do-it-yourself steps for gas or electrical work.
 12. THE Results_Page SHALL follow the spacing, sizes, colours, corner radii and wording of the Result Screen_Mockup at 390 px, except where Requirement 12 lists a difference.
@@ -230,19 +234,20 @@ Safety comes first. The fixed `EMERGENCY_MESSAGE`, the emergency rules of `safet
 10. WHILE a view is an Emergency_Page, THE Results_Page SHALL render no Job_Tracker and send no status request.
 11. THE Job_Tracker SHALL map every Job_Status other than `emergency` to exactly one view (a current step, or the Tracker_End_State) through one pure function, so that the mapping is testable without rendering.
 
-### Requirement 7: Urgency meter
+### Requirement 7: Urgency badge
 
-**User Story:** As a Homeowner, I want to see how urgent my problem is at a glance, so that I know how fast to act.
+**User Story:** As a Homeowner, I want to see one clear urgency label for my result, so that I know how fast to act without reading labels that do not apply to me.
 
 #### Acceptance Criteria
 
-1. THE Urgency_Meter SHALL show four steps in this order: "Monitor", "Soon", "Urgent" and "Emergency", with the Urgency_Badge of the current Urgency on the meter.
-2. THE Urgency_Meter SHALL show the text label of the current Urgency at all times, so that the Urgency is never conveyed by colour alone.
-3. THE Urgency_Meter SHALL mark the current step with a visible mark in addition to its colour, and SHALL expose the current step to assistive technology (for example through `aria-current` on a list item).
-4. THE Urgency_Meter SHALL use the Urgency_Badge colours of the Screen_Mockups: Soon `#FEF0C7` on `#7A4F01`, Urgent `#FCE3D3` on `#9A3412`, Monitor `#DCF5E6` on `#14532D` and Emergency `#B42318` on `#FFFFFF`, as Theme_Tokens.
-5. THE Urgency_Meter SHALL appear on the Results_Page for Monitor, Soon and Urgent results only, and SHALL NOT appear on an Emergency_Page.
-6. WHILE the Haunted_Theme is on, THE Urgency_Meter SHALL keep the wording and the Urgency_Badge colours of the Haunted_Theme defined by `haunted-mode`, and SHALL keep the text label visible.
-7. FOR ALL Urgency values of Monitor, Soon and Urgent, THE Urgency_Meter SHALL mark exactly one step as current, and that step SHALL be the one with the same label as the Urgency (property).
+1. THE Results_Page SHALL show exactly one Urgency_Badge for a non-emergency job, in the Urgency_Badge_Slot, and SHALL show no other Urgency label and no four-step meter.
+2. THE Urgency_Badge SHALL show the text label of the result's Urgency at all times, so that the Urgency is never conveyed by colour alone.
+3. THE Urgency_Badge SHALL show a visible mark in addition to its colour.
+4. THE Urgency_Badge SHALL use the Urgency_Badge colours of the Screen_Mockups: Soon `#FEF0C7` on `#7A4F01`, Urgent `#FCE3D3` on `#9A3412`, Monitor `#DCF5E6` on `#14532D` and Emergency `#B42318` on `#FFFFFF`, as Theme_Tokens (Requirement 1, criterion 8).
+5. THE Results_Page SHALL show the Urgency_Badge in the Urgency_Badge_Slot for Monitor, Soon and Urgent results only. WHILE a view is an Emergency_Page, THE Results_Page SHALL show only the existing Emergency badge of Requirement 5, criterion 1.
+6. WHILE the Haunted_Theme is on, THE Urgency_Badge SHALL keep the plain wording and the badge colours defined by `haunted-mode` Requirement 8, and SHALL keep the text label visible.
+7. FOR ALL Urgency values of Monitor, Soon and Urgent, THE Urgency_Badge on the Results_Page SHALL show the text label and the colours of that Urgency and no other (property).
+8. THE App SHALL remove the four-step meter component, its step-mapping module and the tests of both, and SHALL keep the Urgency_Badge component.
 
 ### Requirement 8: Booking section (screen 4)
 
@@ -356,7 +361,7 @@ Safety comes first. The fixed `EMERGENCY_MESSAGE`, the emergency rules of `safet
 
 #### Acceptance Criteria
 
-1. THE Contrast_Registry SHALL list every new colour pair introduced by this feature (text on page background, muted text on card, accent text and button text, the Urgency_Meter and Urgency_Badge pairs, the confidence bar, the Job_Tracker states, the Booking_Card border, the Filter_Chip states, the table header, the emergency row, the footer link and the Emergency_Reason_Sentence) in both themes where the pair appears in both.
+1. THE Contrast_Registry SHALL list every new colour pair introduced by this feature (text on page background, muted text on card, accent text and button text, the Urgency_Badge pairs, the confidence bar, the Job_Tracker states, the Booking_Card border, the Filter_Chip states, the table header, the emergency row, the footer link and the Emergency_Reason_Sentence) in both themes where the pair appears in both.
 2. FOR ALL pairs in the Contrast_Registry, THE contrast ratio SHALL be at least 4.5:1 for body text and at least 3:1 for large text and for non-text components (property).
 3. THE App SHALL give every button, link, chip, select, radio and text box a touch target of at least 44 by 44 CSS pixels, except an inline link inside a sentence.
 4. THE App SHALL show a visible focus indicator with a contrast ratio of at least 3:1 on every focusable element, in both themes.
@@ -374,9 +379,9 @@ Safety comes first. The fixed `EMERGENCY_MESSAGE`, the emergency rules of `safet
 1. THE existing tests SHALL keep passing, except the tests that this feature changes on purpose, and each such test SHALL be named in the task that changes it.
 2. THE Normal_Baseline_Test SHALL be updated on purpose for the new Normal-theme classes, and each changed class SHALL be listed in the comment at the top of that test (Requirement 1, criterion 9).
 3. THE test suite SHALL include tests for the Job_Tracker: the current step for each Job_Status, the Tracker_End_State for `declined`, the status text, the "Updates every 30 seconds." text, the Refresh button, and no tracker on an Emergency_Page.
-4. THE test suite SHALL include tests for the Urgency_Meter: the four labels, the current step for each of Monitor, Soon and Urgent (property), the visible text label, and no meter on an Emergency_Page.
+4. THE test suite SHALL include tests for the single Urgency_Badge on the Results_Page: the text label and the visible mark for each of Monitor, Soon and Urgent (property), that no other Urgency label is shown, and no Urgency_Badge in the Urgency_Badge_Slot on an Emergency_Page.
 5. THE test suite SHALL include tests for the Filter_Chips: the counts (property), the filtered rows, the empty-filter text, the pressed state, and the kept selection after Refresh.
-6. THE test suite SHALL include tests for the Copy_Link_Button: the copied text, the "Link copied" polite live region for at least 2 seconds (with fake timers), the Copy_Fallback_Box with the selected address when copying fails, and no button on an Emergency_Page.
+6. THE test suite SHALL include tests for the Copy_Link_Button: the copied text, the "Link copied" polite live region for at least 2 seconds (with fake timers), the Copy_Fallback_Box with the selected address when copying fails, that the button sits after the Results_Page_Notice in the DOM, and no button on an Emergency_Page.
 7. THE test suite SHALL include tests for the Step 2 dropdowns of Requirement 16, the Live_Summary and the clickable steps of Requirement 17.
 8. THE test suite SHALL include tests for the Emergency_Reason_Sentence of Requirement 18.
 9. THE test suite SHALL include tests of the Layout_Definition of the Home_Page, the Results_Page and the Pro_Job_Page, for the Phone_Layout and the Desktop_Layout, that check the section order and the column of each section.
@@ -418,7 +423,7 @@ Safety comes first. The fixed `EMERGENCY_MESSAGE`, the emergency rules of `safet
 4. THE Live_Summary SHALL show the photo thumbnails, the safety answers ("None selected" when none), where, how long and anything else, using the same text as the Review_Text of Step 3.
 5. WHEN the Homeowner taps a chip, chooses a dropdown value, types in a text box or adds or removes a file, THE Live_Summary SHALL show the change in the same render.
 6. WHILE the viewport is below 1024 px, THE Home_Page SHALL show one column in the order of Requirement 3 and SHALL NOT show the Inspection_Panel.
-7. WHILE the viewport is 1024 px wide or wider, THE Results_Page SHALL show two columns for a non-emergency job: the left column holds the Urgency_Meter, the title, "Who to call" with the confidence, the cost, the job brief, the questions, the safe things and the Chat_Panel; the right column holds the Job_Tracker, the booking section and the line with the Copy_Link_Button, and is a Sticky_Panel. THE Results_Page SHALL put the left column before the right column in the DOM, so that the Phone_Layout order of Requirement 4, criterion 1 and the Desktop_Layout reading order are the same order. THE Help_Section SHALL run the full width below both columns.
+7. WHILE the viewport is 1024 px wide or wider, THE Results_Page SHALL show two columns for a non-emergency job: the left column holds the Urgency_Badge, the title, "Who to call" with the confidence, the cost, the job brief, the questions, the safe things and the Chat_Panel; the right column holds the Job_Tracker, the booking section, the Results_Page_Notice and the Copy_Link_Button under it, and is a Sticky_Panel. THE Results_Page SHALL put the left column before the right column in the DOM, so that the Phone_Layout order of Requirement 4, criterion 1 and the Desktop_Layout reading order are the same order. THE Help_Section SHALL run the full width below both columns.
 8. THE "Start a new inspection" link SHALL stay above the two columns on the Desktop_Layout.
 9. WHILE the window is tall enough to show the whole of a Sticky_Panel (the panel's current height plus its top offset fits in the window height, checked in the browser and re-checked when the window or the panel content changes size), THE page SHALL keep that panel in view while the page scrolls. WHILE the window is shorter than that, THE page SHALL let the panel scroll with the page like any other section, SHALL show the whole panel, and SHALL NOT put a scroll box inside the panel.
 10. THE Home_Page, the Results_Page and the Pro_Pages SHALL centre their content in a column with a maximum width (42 rem for a single Guided_Intake column, 1120 px for the two-column pages), so that lines do not grow too long at 1920 px.
@@ -454,3 +459,30 @@ Safety comes first. The fixed `EMERGENCY_MESSAGE`, the emergency rules of `safet
 15. WHEN the Homeowner's Emergency_Page is shown from an emergency result that the App just returned (the inspect response, a chat message, a reply, a booking request or a status poll), THE App SHALL show the Emergency_Reason_Sentence with that response, so that the sentence does not wait for a page reload.
 16. THE design SHALL list every response and stored shape that gains an emergency-rule field, and THE tasks SHALL update the existing tests that fix those shapes on purpose, each named in its task, and SHALL leave `emergencyIrreversible.property.test.ts` passing.
 17. THE test suite SHALL include a test for each of the four rules (the saved rule, the saved source and the shown sentence), a test that a job without a saved rule shows no sentence, a test that no Homeowner text is stored in any new attribute (property: FOR ALL Homeowner texts that trigger an emergency, the saved job contains none of the text), a test for each Emergency_Source, and a test that the sentence carries no `haunted:` class.
+
+### Requirement 19: Feedback changes (Dec 2)
+
+**User Story:** As a Homeowner or Pro_User, I want a recognisable logo, one clear urgency label, a countdown to my booked time and a normal copy-link button, so that the pages are easier to read and use.
+
+#### Acceptance Criteria
+
+1. THE Site_Header SHALL show the Header_Logo to the left of the text "Haunted House Inspector" on every page, in the Normal_Theme and the Haunted_Theme.
+2. THE Header_Logo SHALL be drawn with `currentColor` at a width and height of about 24 px, and SHALL be copied from the house outline of `src/app/icon.svg` without adding a file type or a package.
+3. THE Header_Logo SHALL be decorative (`aria-hidden="true"`), so that the title text stays the accessible name of the Site_Header.
+4. WHILE a view is an Emergency_Page, THE Site_Header SHALL show the Header_Logo and the title in the same plain header, with no Haunted_Switch and no Haunted_Art.
+5. THE Results_Page SHALL show one Urgency_Badge in place of the four-step meter, as Requirement 7 defines, and SHALL show no Urgency label other than the one of the result.
+6. WHEN the Job_Status is `booked`, THE Results_Page SHALL show the Booking_Countdown_Line directly under the booked time in the booking confirmation of Requirement 8, criterion 6.
+7. WHEN the Job_Status is `booked`, THE Pro_Job_Page SHALL show the Booking_Countdown_Line directly under the booked slot in the Respond_Panel.
+8. WHILE a view is an Emergency_Page, THE App SHALL show no Booking_Countdown_Line.
+9. THE Pro_Job_List SHALL show, in the Status column of a booked job, the text "Booked" with the Booking_Countdown_Line under it, in the table (Desktop_Layout) and in the cards (Phone_Layout).
+10. THE Countdown_Function SHALL count calendar days in the Viewer_Time_Zone, and SHALL return "Today" for a booked time on the current calendar day, "Tomorrow" for the next calendar day, "In N days" (N is 2 or more) for a later day, and "The booked time has passed." WHEN the booked time is earlier than the current time.
+11. THE Countdown_Function SHALL be one pure function with no network call and no stored data, and THE Results_Page, the Pro_Job_Page and the Pro_Job_List SHALL all call it, so that the three places show the same line for the same input.
+12. THE Booking_Countdown_Line SHALL change no stored data, no route and no Job_Status rule.
+13. THE Results_Page SHALL show the Copy_Link_Button under the Results_Page_Notice, as a secondary button like "Copy job brief", with the same copy icon, the label "Copy link to this page" on one line, and a height of at least 44 px.
+14. THE Copy_Link_Button SHALL keep the "Link copied" message in an element with `aria-live="polite"` for at least 2 seconds, and SHALL keep the Copy_Fallback_Box of Requirement 4, criterion 6.
+15. THE test suite SHALL include tests of the Countdown_Function for today, tomorrow, several days ahead, a passed time, and a booked time on the other side of a daylight saving change from the current time, and tests that the Header_Logo is `aria-hidden` and present on the Emergency_Page header.
+16. THE tasks of this feature SHALL remove the four-step meter component, its step-mapping module and the tests of both, and SHALL update the Normal_Baseline_Test on purpose for the changed Normal-theme classes, listing each changed class in its top comment (Requirement 1, criterion 9).
+17. THE tasks of this feature SHALL add Contrast_Registry rows for the Header_Logo on the header background, the Copy_Link_Button and the Booking_Countdown_Line, in both themes.
+18. THE App SHALL leave `src/lib/safety/`, `EMERGENCY_MESSAGE` and `src/components/sourceScan.test.ts` unchanged and SHALL add no npm package for this requirement.
+
+Note: The Pro job list shows the countdown once GSI1 projects bookedSlot; that index change waits until after judging.

@@ -114,6 +114,8 @@ export const proListItemSchema = z.object({
   trade: z.string().max(100),
   status: statusSchema,
   answers: z.object({ location: z.string().max(500) }),
+  // Only present if the index projects it; the list line is skipped when it is missing.
+  bookedSlot: isoUtc.optional(),
 });
 
 // ── response schemas used by the browser (Requirements 8.11, 5.17) ──────────
@@ -177,6 +179,7 @@ export const proJobsResponseSchema = z.object({
       trade: z.string().nullable(),
       location: z.string(),
       status: statusSchema,
+      bookedSlot: isoUtc.optional(),
     }),
   ),
 });

@@ -50,33 +50,49 @@ describe("RESULTS_LAYOUT order (Requirements 15.9, 17.7)", () => {
     // Empty slots (such as safe-things with no steps) render nothing, so compare in order.
     const expected = RESULTS_LAYOUT.phone.filter((s) => rendered.includes(s));
     expect(rendered).toEqual(expected);
-    for (const s of ["back-link", "urgency-meter", "chat", "job-tracker", "booking", "notice-copy-link", "help"]) {
+    for (const s of ["back-link", "urgency", "chat", "job-tracker", "booking", "notice-copy-link", "help"]) {
       expect(rendered).toContain(s);
     }
   });
 });
 
-describe("Urgency meter labels (Requirement 4 / 7)", () => {
-  it.each([
-    ["monitor", "Monitor"],
-    ["soon", "Soon"],
-    ["urgent", "Urgent"],
-  ] as const)("shows all four labels and marks %s as current", (urgency, label) => {
+describe("Urgency badge slot (Requirements 7, 19.5)", () => {
+  const ALL = ["monitor", "soon", "urgent"] as const;
+  const LABELS = { monitor: "Monitor", soon: "Soon", urgent: "Urgent" } as const;
+  const MARKS = { monitor: "✓", soon: "●", urgent: "▲" } as const;
+
+  it.each(ALL)("shows one badge for %s, with its label and mark, in the urgency slot", (urgency) => {
     setHook({ result: { ...normalResult, urgency } });
     const { container } = render(<ResultsView id="x" />);
-    const meter = container.querySelector("ol[aria-label='Urgency']")!;
-    const steps = Array.from(meter.querySelectorAll("li"));
-    expect(steps.map((li) => li.getAttribute("data-meter-step"))).toEqual([
-      "monitor",
-      "soon",
-      "urgent",
-      "emergency",
-    ]);
-    const text = meter.textContent ?? "";
-    for (const l of ["Monitor", "Soon", "Urgent", "Emergency"]) expect(text).toContain(l);
-    const current = meter.querySelectorAll("[aria-current='step']");
-    expect(current).toHaveLength(1);
-    expect(current[0].textContent).toContain(label);
+    const slot = container.querySelector("[data-section='urgency']")!;
+    const badges = slot.querySelectorAll("[data-urgency]");
+    expect(badges).toHaveLength(1);
+    expect(badges[0].getAttribute("data-urgency")).toBe(urgency);
+    expect(badges[0].textContent).toContain(LABELS[urgency]);
+    expect(badges[0].textContent).toContain(MARKS[urgency]);
+    for (const other of ALL.filter((u) => u !== urgency)) {
+      expect(slot.textContent).not.toContain(LABELS[other]);
+    }
+    expect(slot.textContent).not.toContain("Emergency");
+    expect(container.textContent).not.toContain("Emergency");
+    // No four-step meter any more.
+    expect(container.querySelector("ol[aria-label='Urgency']")).toBeNull();
+    expect(container.querySelector("[aria-current='step'][data-meter-step]")).toBeNull();
+  });
+});
+
+describe("Copy link placement (Requirements 4, 19)", () => {
+  it("puts the button after the notice text in the same section, stacked, not side by side", () => {
+    setHook({ result: normalResult });
+    const { container } = render(<ResultsView id="job-1" />);
+    const section = container.querySelector("[data-section='notice-copy-link']")!;
+    const notice = section.querySelector("p")!;
+    const button = screen.getByRole("button", { name: "Copy link to this page" });
+    expect(section.contains(button)).toBe(true);
+    expect(notice.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(notice.parentElement?.className).toContain("flex-col");
+    expect(section.innerHTML).not.toMatch(/flex-row/);
+    expect(button.className).toContain("whitespace-nowrap");
   });
 });
 

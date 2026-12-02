@@ -204,7 +204,7 @@ describe('Theme parity: same section order and text (Requirements 11.1, 11.5, 15
   it('Results_Page (ResultsView NormalResult)', async () => {
     setHook({ result: normalResult });
     const { normal, haunted } = await compareThemes(() => <ResultsView id="job-1" />);
-    expect(normal.ids).toContain('urgency-meter');
+    expect(normal.ids).toContain('urgency');
     expect(normal.ids).toContain('help');
     expect(haunted.ids).toEqual(normal.ids);
     expect(haunted.text).toBe(normal.text);

@@ -3,6 +3,7 @@
 import { useCallback } from "react";
 import { useCopyText } from "@/hooks/useCopyText";
 import { SECONDARY_BUTTON } from "@/components/ui/styles";
+import { CopyIcon } from "@/components/ui/CopyIcon";
 
 export const COPY_LINK_LABEL = "Copy link to this page";
 export const COPY_LINK_DONE = "Link copied";
@@ -23,22 +24,9 @@ export function CopyLinkButton() {
       <button
         type="button"
         onClick={handleCopy}
-        className={`flex min-h-[44px] items-center gap-2 self-start rounded-[10px] px-3.5 text-sm font-semibold ${SECONDARY_BUTTON}`}
+        className={`flex min-h-[44px] items-center gap-2 self-start whitespace-nowrap rounded-[10px] px-3.5 text-sm font-semibold ${SECONDARY_BUTTON}`}
       >
-        <svg
-          aria-hidden="true"
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5" />
-          <path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5" />
-        </svg>
+        <CopyIcon />
         {COPY_LINK_LABEL}
       </button>
 

@@ -6,7 +6,8 @@ This feature re-skins the existing App to match the eight Screen_Mockups, withou
 
 - A new typed Theme_Tokens surface (`src/components/ui/styles.ts`, extended, and a small new `src/lib/theme/tokens.ts` constants module) that both themes read from.
 - A self-hosted Inter font, following the existing Creepster pattern in `src/app/fonts.ts`.
-- Three new small, pure, presentation-only modules: a Job_Tracker view mapper, an Urgency_Meter step mapper, and the Emergency_Reasons_File — each a pure function with no AWS calls, each unit- and property-tested without rendering.
+- Four new small, pure, presentation-only modules: a Job_Tracker view mapper, the Countdown_Function, the Emergency_Reasons_File and the Emergency_Rule_Wrapper — each a pure function with no AWS calls, each unit- and property-tested without rendering. The Urgency_Badge is a single existing component (no four-step meter, no step mapper).
+- A small inline Header_Logo component, a single Urgency_Badge slot on the Results_Page, a Booking_Countdown_Line shown in three places, and a re-styled Copy_Link_Button (Requirements 7 and 19).
 - A thin Emergency_Rule_Wrapper in `src/lib/emergency/` that supplies the Emergency_Rule code for a text, and one Emergency_Source tag per call site. The Emergency_Rule and Emergency_Source are saved at the three places a job becomes an emergency (`inspect` pre-check, `inspect` post-check, and the `reply`/`chat` override through `applySafetyOverride`). The routes keep deciding with `replyTriggersEmergency` and the existing checks.
 - A guided-intake change (Requirement 16) that swaps two `ChipGroup`s for two native `<select>`s in `StepTwo.tsx`, with no change to `intakeReducer.ts`, `answerMapper.ts`, or `stepValidation.ts`'s contracts — only `StepTwo.tsx` and the `guided-intake` documents change.
 - A Desktop_Layout (Requirement 17) added beside each existing Phone_Layout, using Tailwind breakpoint classes (`lg:`, which is 1024 px in the default Tailwind scale) rather than new component trees, so the same JSX renders both layouts.
@@ -15,7 +16,7 @@ No new npm package, no new AWS call, no new page route. Safety code (`src/lib/sa
 
 ### Why this is not a Correctness-Properties-free feature
 
-Most of this feature is UI rendering, which the workflow's PBT guidance says to test with examples and snapshots, not properties. However, five small areas are pure, input-varying functions newly introduced or newly load-bearing for safety/consistency, so they get property tests: the Job_Tracker status→view mapping, the Urgency_Meter current-step mapping, the Filter_Chip count function, the dropdown/chip answer-string equivalence (a regression property on existing code), the Live_Summary/Review_Text text equivalence, and the Requirement 18 properties (wrapper agrees with `replyTriggersEmergency`, rule→source mapping, no-homeowner-text, immutability once emergency, rule→sentence mapping). These are listed in Correctness Properties below.
+Most of this feature is UI rendering, which the workflow's PBT guidance says to test with examples and snapshots, not properties. However, five small areas are pure, input-varying functions newly introduced or newly load-bearing for safety/consistency, so they get property tests: the Job_Tracker status→view mapping, the single Urgency_Badge label-and-colour lookup, the Countdown_Function, the Filter_Chip count function, the dropdown/chip answer-string equivalence (a regression property on existing code), the Live_Summary/Review_Text text equivalence, and the Requirement 18 properties (wrapper agrees with `replyTriggersEmergency`, rule→source mapping, no-homeowner-text, immutability once emergency, rule→sentence mapping). These are listed in Correctness Properties below.
 
 ## Architecture
 
@@ -37,7 +38,7 @@ flowchart TD
 
   subgraph NewPureModules
     P1["lib/jobs/trackerView.ts (Job_Status -> tracker view)"]
-    P2["lib/jobs/urgencyMeter.ts (Urgency -> meter step)"]
+    P2["lib/jobs/bookingCountdown.ts (booked time + now + zone -> countdown text)"]
     P3["lib/emergency/reasons.ts (Emergency_Reasons_File)"]
     P4["lib/emergency/ruleWrapper.ts (text -> isEmergency + Emergency_Rule)"]
     P5["lib/emergency/source.ts (Emergency_Source type)"]
@@ -56,6 +57,7 @@ flowchart TD
   P4 --> E6
   P5 --> E6
   P2 --> L3
+  P2 --> L4
   P1 --> L3
   P3 --> L3
   P3 --> L4
@@ -74,7 +76,7 @@ flowchart TD
 `src/components/ui/styles.ts` gains new exported recipes, read by components through classes (so `sourceScan.test.ts` keeps passing):
 
 - `PAGE_BG`, `CARD_14` (14 px radius), `MUTED_TEXT`, `ACCENT_TEXT`, `ACCENT_BUTTON`, `ACCENT_BUTTON_HOVER` — map to the five-colour Normal_Palette of Requirement 1, criterion 1, added to `tailwind.config.ts` under a new `theme.extend.colors.normal` key (`page`, `card`, `card-border`, `text`, `muted`, `accent`, `accent-hover`, `emergency`) alongside the existing `brand`/`urgency`/`haunted` keys. Existing `slate-*`/`blue-*` utility classes used today are replaced by these named tokens where the mockups specify the Normal_Palette; `haunted.*` tokens are untouched.
-- `URGENCY_METER_COLORS` and `FILTER_CHIP_COLORS` — small `Record`s keyed by `UrgencyLevel` / chip id, holding the exact hex-backed Tailwind classes from Requirement 7, criterion 4 and Requirement 9. These replace the ad hoc `URGENCY_CLASSES` map in `UrgencyBadge.tsx` (extended, not replaced wholesale, to avoid an unrelated rewrite) and add the matching Filter_Chip classes.
+- `URGENCY_BADGE_COLORS` and `FILTER_CHIP_COLORS` — small `Record`s keyed by `UrgencyLevel` / chip id, holding the exact hex-backed Tailwind classes from Requirement 7, criterion 4 (Soon `#FEF0C7` on `#7A4F01`, Urgent `#FCE3D3` on `#9A3412`, Monitor `#DCF5E6` on `#14532D`, Emergency `#B42318` on `#FFFFFF`) and Requirement 9. `URGENCY_BADGE_COLORS` replaces the ad hoc `URGENCY_CLASSES` map in `UrgencyBadge.tsx` (extended, not replaced wholesale, to avoid an unrelated rewrite), and `FILTER_CHIP_COLORS` adds the matching Filter_Chip classes. The Pro list and the Results_Page read the same badge record, so both show the same colours.
 - `CARD_14` and `CARD` keep both the Haunted and Normal arms, per the existing pattern (`haunted:` variant classes beside Normal classes on the same string), so the `haunted:` pairing convention in `styles.ts` is preserved for every new recipe.
 
 ### Fonts
@@ -98,7 +100,7 @@ The user supplies one variable font file, `Inter-Variable.ttf`, and `OFL.txt` in
 
 `layout.tsx`'s inline header/footer JSX is extracted into two components so the Pro "PRO" tag and "Log out" slot can be passed in without duplicating markup:
 
-- `src/components/ui/SiteHeader.tsx` — props: `{ tag?: 'PRO'; onLogout?: () => void }`. Renders the title, the Haunted_Art band (Requirement 11.1, delegated to the existing `HeaderSilhouette`), the optional "PRO" tag, the optional "Log out" button, and `<ThemeToggle />` (which already hides itself via `inEmergency`, so no header-level emergency branching is needed — this keeps the existing `ThemeToggle`/`EmergencyScope` contract unchanged, satisfying Requirement 2 criterion 2 for free).
+- `src/components/ui/SiteHeader.tsx` — props: `{ tag?: 'PRO'; onLogout?: () => void }`. Renders the `HeaderLogo` (see Header Logo below) to the left of the title, the title, the Haunted_Art band (Requirement 11.1, delegated to the existing `HeaderSilhouette`), the optional "PRO" tag, the optional "Log out" button, and `<ThemeToggle />` (which already hides itself via `inEmergency`, so no header-level emergency branching is needed — this keeps the existing `ThemeToggle`/`EmergencyScope` contract unchanged, satisfying Requirement 2 criterion 2 for free).
 - `src/components/ui/SiteFooter.tsx` — static footer with the existing text and the new `Weekly_Reset_Link`.
 - The root `layout.tsx` renders the single `<SiteHeader />` and `<SiteFooter />` on every route. There is no second header and no route-segment layout for `/pro`.
 - The header learns about Pro pages through one small client context, `src/components/pro/ProChromeContext.tsx`. `ProDashboard.tsx` and `JobDetail.tsx` register `{ tag: 'PRO', loggedIn, onLogout }` into this context, and `SiteHeader` reads it to show the "PRO" tag and, only when `loggedIn` is true, the "Log out" button. The body-level "Log out" button in `ProDashboard.tsx` is removed (Requirement 2, criterion 4). The `/pro` access code form registers the tag with `loggedIn: false`, so it shows "PRO" and no "Log out".
@@ -110,11 +112,47 @@ The user supplies one variable font file, `Inter-Variable.ttf`, and `OFL.txt` in
 - `src/components/results/JobTracker.tsx` (new) — renders `TrackerView` plus the existing `role="status"` text (reusing `HOMEOWNER_STATUS_TEXT` from `lib/jobs/copy.ts`), "Updates every 30 seconds.", and a Refresh button. It takes the same `polling: UseStatusPollingReturn` prop shape `StatusPanelBody` already takes, so `ResultsView.tsx`'s `NormalResult` swaps `StatusPanelBody`'s status-text block for `JobTracker` while keeping `StatusPanelBody`'s booking-render delegation (`hideBooking` stays `true` there; `JobTracker` itself never renders booking controls, keeping single-responsibility).
 - Emergency check: `JobTracker` is only ever mounted from `NormalResult`, which is only ever mounted when `isEmergency` is false (see `ResultsView.tsx`'s existing branch), so "no Job_Tracker and no status request on an Emergency_Page" (Requirement 6.10) holds by the same structural guarantee that already keeps `useStatusPolling` out of the emergency branch today — no new conditional is needed.
 
-### Urgency Meter (Requirement 7)
+### Urgency Badge (Requirements 7 and 19.5)
 
-- `src/lib/jobs/urgencyMeter.ts` (new, pure): `export const URGENCY_METER_STEPS = ['monitor', 'soon', 'urgent', 'emergency'] as const satisfies readonly UrgencyLevel[]` and `export function currentMeterIndex(urgency: Exclude<UrgencyLevel, 'emergency'>): number` (trivial lookup, but centralised so the property test in Correctness Properties has one function to call).
-- `src/components/results/UrgencyMeter.tsx` (new) — renders the four steps with the existing `UrgencyBadge` for the current one, `aria-current="step"` on the current `<li>`, and a non-colour mark (a check glyph, reusing the existing `URGENCY_ICON` pattern in `UrgencyBadge.tsx`) on every step, not just the current one, so colour is never the only signal.
-- `UrgencyMeter` is rendered by `NormalResult` only (never in the `isEmergency` branch of `ResultsView.tsx`), satisfying "no meter on an Emergency_Page" the same structural way as the Job_Tracker.
+The Results_Page shows one Urgency_Badge and nothing else for urgency. The earlier four-step meter design is removed: there is no `urgencyMeter.ts`, no `UrgencyMeter.tsx`, no `URGENCY_METER_COLORS` and no `currentMeterIndex`. If those files exist from earlier work, the tasks phase deletes them together with their tests (Requirement 19.16).
+
+- The existing `src/components/results/UrgencyBadge.tsx` is the only component. It shows the text label of the urgency (Monitor, Soon, Urgent, or Emergency), a visible mark from the existing `URGENCY_ICON` map, and the colours from `URGENCY_BADGE_COLORS` in `styles.ts`. Text label and mark are always rendered, so colour is never the only signal (Requirement 7.2, 7.3).
+- `RESULTS_LAYOUT` names the slot `'urgency'`. `NormalResult` renders one `UrgencyBadge` in that slot, above the `issue-title` section. It is rendered only by `NormalResult`, never in the `isEmergency` branch of `ResultsView.tsx`, so an Emergency_Page shows only the existing Emergency badge of Requirement 5 (the same structural guarantee as the Job_Tracker).
+- Haunted: the badge keeps the plain wording and the badge colours of `haunted-mode` Requirement 8; only its surrounding card changes.
+- The label-and-colour lookup is a plain function of the urgency (`URGENCY_BADGE_COLORS[urgency]` plus the label text), which is what Property 2 covers.
+
+### Header Logo (Requirement 19.1 to 19.4)
+
+- `src/components/ui/HeaderLogo.tsx` (new): a small presentational component that returns an inline `<svg>` with the house outline copied from `src/app/icon.svg`. It uses `viewBox` from that file, `width` and `height` of 24, `fill="none"` and `stroke="currentColor"` (or `fill="currentColor"`, whichever the source icon uses), and `aria-hidden="true"` with `focusable="false"`. No new file type, image import or package.
+- `SiteHeader.tsx` renders `<HeaderLogo />` and the title text inside one flex row, logo first, with a small gap. The title text stays the accessible name of the header. The logo takes its colour from the title's text colour, so it follows the Normal_Theme and the Haunted_Theme without a theme class of its own.
+- Emergency header: the header on an Emergency_Page is unchanged in structure (no Haunted_Switch, no Haunted_Art) and still renders the logo and the title, because `HeaderLogo` sits in the part of `SiteHeader` that has no emergency branch. The logo uses `currentColor` on the plain header, so it carries no `haunted:` class.
+- The Contrast_Registry gains a row for the logo on the header background in both themes (see Testing Strategy).
+
+### Booking Countdown (Requirement 19.6 to 19.12)
+
+- `src/lib/jobs/bookingCountdown.ts` (new, pure, no AWS, no network, no stored data): `export function bookingCountdownText(bookedIso: string, now: Date, timeZone?: string): string`. The result is one of "Today", "Tomorrow", "In N days" (N is 2 or more) and "The booked time has passed." This is the Countdown_Function.
+- Algorithm:
+  1. Parse `bookedIso` to a `Date`. The function expects a valid ISO string, which the stored slots already guarantee through their Zod schema. If the string does not parse, the function throws a `RangeError` and `useBookingCountdown` catches it (see Error Handling).
+  2. If `booked.getTime() < now.getTime()`, return "The booked time has passed."
+  3. Reduce both instants to calendar dates in the viewer's zone with `Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(...)`. Read `year`, `month` and `day` from the parts. When `timeZone` is omitted, the formatter uses the viewer's zone from `Intl.DateTimeFormat().resolvedOptions().timeZone` (the Viewer_Time_Zone).
+  4. Convert each `{ year, month, day }` to a day number with `Date.UTC(year, month - 1, day) / 86_400_000`. Both values are UTC midnights of a calendar date, so their difference is a whole number of days with no daylight saving effect. This is why the function does not subtract the two instants and divide by 24 hours: on a daylight saving change day a calendar day is 23 or 25 hours long, so 24-hour arithmetic gives the wrong day.
+  5. `diff = bookedDay - nowDay`. Return "Today" for 0, "Tomorrow" for 1, and `In ${diff} days` for 2 or more. Because step 2 already returned for earlier instants, `diff` is never negative here. A booked time later today than now gives 0.
+- Where it is shown (display-only, with no change to stored data, routes, status rules or polling):
+  - Homeowner booking confirmation: `BookingControls.tsx`, in the `booked` branch, directly under the `<time>` element of the confirmed slot and before the Status_Safety_Line.
+  - Pro job page: the booked summary inside `RespondPanel` in `ActionPanel.tsx`, directly under the booked slot.
+  - Pro list: the Status column of the table row in `JobTable.tsx` and the status line of the card in `JobListItem.tsx`, as the text "Booked" with the countdown line under it, only for jobs whose status is `booked` and that have a booked slot. The list item view already carries the booked slot for the list; if it does not, the tasks phase adds the existing `bookedSlot` field to the list item view, which is a read-only addition to a response and is named in that task.
+  - The Pro job list shows the countdown once GSI1 projects bookedSlot; that index change waits until after judging.
+- Client-side only, hydration-safe: the Viewer_Time_Zone and the current time exist only in the browser. A small hook, `useBookingCountdown(bookedIso)` in `src/hooks/useBookingCountdown.ts`, returns `undefined` on the server and on the first client render, then sets the text in a `useEffect` after mount (calling `bookingCountdownText(bookedIso, new Date())`). Callers render nothing for the line while the value is `undefined`, so the server HTML and the first client render match. The hook does not poll and does not start a timer; the text is recomputed when the component mounts or `bookedIso` changes, and when the existing status poll re-renders the parent with a new slot. The Pro list computes the line once per row after mount through the same hook.
+- Emergency pages: `BookingControls`, `RespondPanel` and the list rows only render the line for the `booked` status. An emergency job has status `emergency`, so no component in the emergency branches calls the hook (Requirement 19.8).
+- Haunted: the line is plain text in both themes, with no Haunted wording.
+
+### Copy Link Button (Requirements 4.5 to 4.8 and 19.13, 19.14)
+
+- `src/components/results/CopyLinkButton.tsx` keeps its existing behaviour (copy the page address, "Link copied" in an `aria-live="polite"` element for at least 2 seconds, `Copy_Fallback_Box` with the address selected when `writeText` rejects). The change is its look and placement:
+  - It is a secondary button drawn with the same recipe as `CopyBriefButton` (shared class string from `styles.ts`, for example `SECONDARY_BUTTON`), with the same copy icon component that `CopyBriefButton` uses (extracted into one shared `CopyIcon` if it is currently inline, so there is one icon source).
+  - The label is "Copy link to this page" on one line (`whitespace-nowrap`; the button grows to its content and wraps nowhere at 320 px because the label fits in 280 px at the button's text size), at least 44 px high.
+  - It is rendered directly under the Results_Page_Notice in the same section (`notice-copy-link`), so in the DOM the notice text comes first and the button after it.
+- Emergency pages never mount it (the same structural guarantee as the Job_Tracker).
 
 ### Emergency Reason (Requirement 18)
 
@@ -167,12 +205,12 @@ The user supplies one variable font file, `Inter-Variable.ttf`, and `OFL.txt` in
 
 ### Desktop Layout (Requirement 17)
 
-- `src/lib/layout/sections.ts` (new, pure, no rendering): exports a `LayoutDefinition` type and three constants — `HOME_LAYOUT`, `RESULTS_LAYOUT`, `PRO_JOB_LAYOUT` — each `{ phone: readonly SectionId[]; desktop: { left: readonly SectionId[]; right: readonly SectionId[] } }`, where `SectionId` is a string-literal union naming each section (`'urgency-meter' | 'issue-title' | 'who-to-call' | ...`). These constants are the Layout_Definition the requirements name; they are data, not components, so Requirement 15.9's tests read the constant directly rather than inspecting rendered DOM order, which is both simpler and exactly what "testable without rendering" calls for elsewhere in this design (the same style already used for `trackerViewFromStatus`).
+- `src/lib/layout/sections.ts` (new, pure, no rendering): exports a `LayoutDefinition` type and three constants — `HOME_LAYOUT`, `RESULTS_LAYOUT`, `PRO_JOB_LAYOUT` — each `{ phone: readonly SectionId[]; desktop: { left: readonly SectionId[]; right: readonly SectionId[] } }`, where `SectionId` is a string-literal union naming each section (`'urgency' | 'issue-title' | 'who-to-call' | ...`). These constants are the Layout_Definition the requirements name; they are data, not components, so Requirement 15.9's tests read the constant directly rather than inspecting rendered DOM order, which is both simpler and exactly what "testable without rendering" calls for elsewhere in this design (the same style already used for `trackerViewFromStatus`).
 - One DOM order serves both layouts (Requirement 17.12, 17.13). The DOM lists the left column first, then the right column. The Phone_Layout shows that same order in one column. At `lg:` (1024 px) the two columns sit side by side with a CSS grid. No CSS `order` or grid-area reordering is used, so the keyboard Tab order follows the visual reading order in both layouts. The `desktop.left` list followed by the `desktop.right` list always equals the `phone` list.
 - The components render their sections by mapping over the Layout_Definition constants, so the constant is the single source of truth for section order. `RESULTS_LAYOUT` is:
-  - `phone`: `back-link`, `urgency-meter`, `issue-title`, `likely-diagnosis-line`, `who-to-call`, `likely-cost`, `job-brief`, `questions`, `safe-things`, `chat`, `job-tracker`, `booking`, `notice-copy-link`, `help`.
-  - `desktop.left`: `urgency-meter`, `issue-title`, `likely-diagnosis-line`, `who-to-call`, `likely-cost`, `job-brief`, `questions`, `safe-things`, `chat`.
-  - `desktop.right`: `job-tracker`, `booking`, `notice-copy-link`.
+  - `phone`: `back-link`, `urgency`, `issue-title`, `likely-diagnosis-line`, `who-to-call`, `likely-cost`, `job-brief`, `questions`, `safe-things`, `chat`, `job-tracker`, `booking`, `notice-copy-link`, `help`.
+  - `desktop.left`: `urgency`, `issue-title`, `likely-diagnosis-line`, `who-to-call`, `likely-cost`, `job-brief`, `questions`, `safe-things`, `chat`.
+  - `desktop.right`: `job-tracker`, `booking`, `notice-copy-link` (the Results_Page_Notice with the Copy_Link_Button directly under it; the `urgency` slot holds the single Urgency_Badge).
   - Above the two columns on desktop: `back-link`. Below both columns, full width: `help`.
   - Concatenated in order, `back-link` + left + right + `help` equals `phone`.
 - `HOME_LAYOUT` and `PRO_JOB_LAYOUT` follow the same rule. On the Home_Page the left column holds the current Step and the right column holds the Inspection_Panel. On the Pro_Job_Page the left column holds job brief with questions, photos, homeowner's answers and chat; the right column holds trade, likely cost, AI confidence and the Respond_Panel. In both, the phone list equals left then right (with `help` last on the Pro_Job_Page), and the DOM follows that order.
@@ -218,8 +256,12 @@ export type TrackerView =
   | { kind: 'steps'; steps: readonly TrackerStepState[]; currentIndex: number }
   | { kind: 'end'; reason?: string };
 
-// src/lib/jobs/urgencyMeter.ts
-export const URGENCY_METER_STEPS = ['monitor', 'soon', 'urgent', 'emergency'] as const;
+// src/lib/jobs/bookingCountdown.ts (pure; no stored data changes)
+export type BookingCountdownText = 'Today' | 'Tomorrow' | `In ${number} days` | 'The booked time has passed.';
+export function bookingCountdownText(bookedIso: string, now: Date, timeZone?: string): BookingCountdownText;
+
+// src/hooks/useBookingCountdown.ts
+export function useBookingCountdown(bookedIso: string | undefined): BookingCountdownText | undefined; // undefined until after mount
 
 // src/lib/layout/sections.ts
 export type SectionId = string; // concrete literal union enumerated per page, see Components section
@@ -253,11 +295,13 @@ For all `Job_Status` values other than `emergency`, and for all optional decline
 
 **Validates: Requirements 6.3, 6.4, 6.5, 6.6, 6.11**
 
-### Property 2: Urgency_Meter marks exactly one current step matching the label
+### Property 2: The Urgency_Badge shows the label and colours of its urgency and no other
 
-For all `Urgency` values of `Monitor`, `Soon` and `Urgent`, `currentMeterIndex` returns an index into `URGENCY_METER_STEPS` whose label equals the input urgency, and no other index is treated as current by the rendering logic that consumes it.
+*(Replaces the removed "Urgency_Meter marks exactly one current step" property. The number is kept so other documents that cite Property 2 stay valid.)*
 
-**Validates: Requirements 7.3, 7.7**
+For all `Urgency` values of `monitor`, `soon` and `urgent`, the badge description for that urgency (its text label, its visible mark and its colour classes from `URGENCY_BADGE_COLORS`) contains the label and colour classes of that urgency, contains no label text and no colour classes of any other urgency, and the label is non-empty.
+
+**Validates: Requirements 7.2, 7.3, 7.4, 7.7**
 
 ### Property 3: Filter_Chip counts always match their filtered result
 
@@ -307,6 +351,12 @@ For all strings `text`, `emergencyRuleFor(text).isEmergency` equals `replyTrigge
 
 **Validates: Requirements 18.4, 18.5**
 
+### Property 11: The Countdown_Function counts calendar days in the viewer's zone
+
+For all booked instants, current instants and IANA time zones (including zones with daylight saving changes, with instants placed on and around the change days), `bookingCountdownText` returns "The booked time has passed." when the booked instant is earlier than the current instant, and otherwise returns "Today", "Tomorrow" or "In N days" where the number of days is exactly the difference between the booked and current calendar dates in that zone (0, 1, or 2 and more), and the result is a pure function of its three inputs.
+
+**Validates: Requirements 19.10, 19.11, 19.15**
+
 ## Error Handling
 
 - **Font load failure / missing files at build time**: `next/font/local` fails the build if a referenced file is missing, which is the desired behaviour here (the build constraint already states the user adds the files before the fonts task is finished); no runtime fallback branch is needed beyond the existing `fallback: ['system-ui', 'sans-serif']` option, which next/font already applies while the font is loading or if it 404s at the CDN layer (not applicable here since the font is bundled, not fetched).
@@ -314,6 +364,7 @@ For all strings `text`, `emergencyRuleFor(text).isEmergency` equals `replyTrigge
 – **A pre-feature job with no `emergencyRule`/`emergencySource`**: both fields are optional and the mapping function (`emergencyReasonSentence`) is total over `undefined`, so old jobs render exactly as before (no sentence), satisfying Requirement 18.14 without a migration or a special-cased error branch.
 - **Desktop/Phone layout CSS failing to load (e.g. Tailwind purge misses a class)**: out of scope for runtime error handling — caught at build/lint time by `next lint`/`tsc --noEmit`, and at review time by the Requirement 15.13 browser checkpoint, consistent with how the rest of the App treats styling as a build-time concern rather than a runtime error case.
 - **Copy_Link_Button clipboard failure**: `navigator.clipboard.writeText` rejecting (unsupported browser, permission denied, non-HTTPS context) is caught and falls back to the `Copy_Fallback_Box`, following the exact existing pattern already implemented for "Copy job brief" (`JobBrief.tsx`'s existing fallback box), reused rather than reinvented.
+- **Booking_Countdown_Line with an unusable time or zone**: stored booked slots are already validated as ISO strings by Zod. If `bookedIso` still does not parse, or `Intl` rejects an unknown `timeZone`, the function throws a `RangeError`, and `useBookingCountdown` catches it and returns `undefined`, so the line is simply not shown. The line is display-only, so no failure can block booking, the status poll or the page.
 - **Sticky_Panel in a short window**: handled by the `useStickyPanel` hook. It applies the sticky classes only when the panel plus its top offset fits in the window height, so in a shorter window the panel is a normal block that scrolls with the page and is shown whole, with no inner scroll box. There is no error state (Requirement 17.9).
 
 ## Testing Strategy
@@ -322,15 +373,17 @@ For all strings `text`, `emergencyRuleFor(text).isEmergency` equals `replyTrigge
 
 - Header/footer: title and switch render on a non-emergency page; switch absent and title present on an Emergency_Page; "PRO" tag on `/pro` and `/pro/jobs/[id]`; "Log out" shown only when `ProChrome` reports a logged-in session, and not duplicated in the page body; footer text and `Weekly_Reset_Link` with `rel="noopener noreferrer"` on every page type, including an Emergency_Page; one `main` element and a working skip link.
 - Home page: heading/subheading text; photo card heading and count text for 0/1/5 photos and for a video (the count *formula* itself is simple enough that a half-dozen examples give full confidence without a property, since the domain is `{0, 1, 2, 3, 4, 5 photos} ∪ {1 video}`, a fixed enumerable set); drag/drop area text in both the empty and non-empty states; Remove/Clear selection behaviour keeping `choices` unchanged (an example per action, backed by Property-adjacent reasoning but asserted concretely since the reducer already has its own tests); Step 3 notice card text and button sizing; no horizontal scroll at 320–1920 px (a Playwright/browser checkpoint item per Requirement 15.13, not a unit test).
-- Results page: section order for the Phone_Layout (reads `RESULTS_LAYOUT.phone` and asserts the rendered DOM order matches it, one test); confidence card layout; cost card text/size; Copy_Link_Button success text with fake timers (`vi.useFakeTimers()`), the 2-second minimum, and the fallback box on a mocked rejected `writeText`; notice text exact match; emergency page renders none of Copy_Link_Button/Notice/Tracker/Meter/Chat/Help (one test asserting all five are absent, since it is a single boolean branch).
+- Results page: section order for the Phone_Layout (reads `RESULTS_LAYOUT.phone` and asserts the rendered DOM order matches it, one test); confidence card layout; cost card text/size; Copy_Link_Button success text with fake timers (`vi.useFakeTimers()`), the 2-second minimum, and the fallback box on a mocked rejected `writeText`; notice text exact match; Copy_Link_Button placement (in the DOM, the notice text precedes the button, inside the `notice-copy-link` section), its label "Copy link to this page" on one line, its height of at least 44 px and its shared copy icon; emergency page renders none of Copy_Link_Button/Notice/Tracker/Urgency_Badge slot/Chat/Help/Booking_Countdown_Line (one test asserting all are absent, since it is a single boolean branch).
 - Emergency page: exact section order and content inside `main`; Emergency_Banner's fixed classes and absence of any `haunted:` class (grepping the rendered class list, following the existing `sourceScan.test.ts` style); Normal_Theme forced even when Haunted is on (reuses the existing `EmergencyScope` test pattern).
 - Job Tracker: one example per `Job_Status` (`new`, `info_requested`, `accepted`, `booked`, `declined`) asserting the rendered current step and the `Tracker_End_State` text; status text, "Updates every 30 seconds.", and Refresh button presence; no tracker and no status request mounted on an Emergency_Page (asserted by checking `useStatusPolling`/`fetch` is never called, reusing the existing mock-fetch test harness).
-- Urgency Meter: the four labels present; text label always visible (one assertion per urgency, four total, cheaper and clearer than a property here); no meter on an Emergency_Page.
+- Single Urgency_Badge: for each of Monitor, Soon and Urgent, the Results_Page renders exactly one badge in the `urgency` slot with that text label, a visible mark and that urgency's colour classes; no other urgency label and no four-step display is rendered; no badge in the `urgency` slot on an Emergency_Page (only the Emergency badge).
+- Header_Logo: the logo is present in the header on a normal page and on an Emergency_Page, has `aria-hidden="true"`, uses `currentColor` and is about 24 px; the header's accessible name is still the title text.
+- Booking_Countdown_Line and Countdown_Function: unit tests of `bookingCountdownText` for a booked time later today ("Today"), the next calendar day ("Tomorrow", including a time just after midnight, with now late the evening before), several days ahead ("In 3 days"), an earlier time ("The booked time has passed."), and across a daylight saving change (for example `America/Toronto` with now on the evening before the spring-forward day and booked on the next calendar day, and the same across the autumn change, expecting "Tomorrow" in both, which 24-hour arithmetic would get wrong), plus a case where an explicit `timeZone` changes the calendar day of the same instants. Component tests: the line shows under the booked time in `BookingControls`, in the `RespondPanel` booked summary, and in the Status column of `JobTable` and `JobListItem` for booked jobs only; it is absent for every other status and on every Emergency_Page; and nothing is rendered by `useBookingCountdown` on the first (server-like) render, so no hydration mismatch occurs.
 - Booking section: heading/legend text when `accepted`; Booking_Card structure, `dateTime` attribute, 2 px border plus visible mark on selection; Confirm button disabled/enabled; booked confirmation text; placement after Chat_Panel; absence of booking UI for `new`/`info_requested`/`declined`/`emergency`.
 - Pro job list: heading/subtext/Refresh; existing refresh/loading/empty/error behaviour (already covered, kept); Filter_Chip rendering, `aria-pressed`, no-match text, selection kept after Refresh (interaction examples; the count *correctness* is the property, see below); desktop table columns and header background; emergency row "—" trade, background, no action, and the note text; phone card parity with table rows.
 - Pro job page: top section content and `Status_Pill` text; section order (Phone_Layout, one DOM-order test reading `PRO_JOB_LAYOUT.phone`); desktop two-column placement and Sticky_Panel; Photos section heading, grid, and expiry text; cost/confidence text format; Respond_Panel heading, control order, decline/accept behaviour (already covered by existing `pro-dashboard-and-booking` tests, kept); emergency Pro view content and the absence of Chat/Respond/Photos/cost/trade/Help/Sticky_Panel.
 - Haunted mode: header art height per page type and `aria-hidden`; Cobweb presence; Ghost_Icon + "No spirits caught yet." in the empty photo box; Ghost_Trade_Label content (reuses existing `tradeMapper`/`TradeText` tests); Fog_Layer presence and `pointer-events: none`; plain wording for urgency/cost/status/error/safety texts; no Haunted_Art/Ghost_Trade_Label/Haunted wording on an Emergency_Page; same section order and text as Normal_Theme on each of the three main pages (one parity test per page, asserting the rendered text content — not styling — is identical between themes).
-- Accessibility: touch target size (`getBoundingClientRect().height >= 44`) for the header switch, Copy_Link_Button, Filter_Chips, Location_Select/Duration_Select, Booking_Cards, Refresh buttons; visible focus indicator contrast (reuses the existing `contrastRegistry`/`contrast.ts` machinery, extended with new rows, not new logic); the new Contrast_Registry rows pass through the *existing* property test unmodified (Requirement 14.2's property already exists in `haunted-mode`; this feature does not duplicate it, it adds rows that the existing test iterates over).
+- Accessibility: touch target size (`getBoundingClientRect().height >= 44`) for the header switch, Copy_Link_Button, Filter_Chips, Location_Select/Duration_Select, Booking_Cards, Refresh buttons; visible focus indicator contrast (reuses the existing `contrastRegistry`/`contrast.ts` machinery, extended with new rows, not new logic); the new Contrast_Registry rows (including the Header_Logo on the header background, the Copy_Link_Button and the Booking_Countdown_Line, each in both themes, per Requirement 19.17) pass through the *existing* property test unmodified (Requirement 14.2's property already exists in `haunted-mode`; this feature does not duplicate it, it adds rows that the existing test iterates over).
 - Step 2 dropdowns: labels, options and order match `LOCATION_OPTIONS`/`DURATION_OPTIONS`; empty-first-option text; required marking when `location === 'Other'`; Sample_Button sets both selects; validation error, `aria-invalid`, `aria-describedby`, and focus move on empty submission; error clears on selection; 44 px height and keyboard behaviour of a native `<select>` (mostly implied by using a real `<select>`, asserted once).
 - Emergency Reason: one test per `EmergencyConditionCode` asserting the saved rule, saved source, and shown sentence; one test for a job with no saved rule showing no sentence; one test per `EmergencySource` (`precheck`, `postcheck`, `override`) asserting the right literal is stored at the right call site; one test asserting the sentence element carries no `haunted:`-prefixed class.
 - Layout_Definition: one test per page (Home, Results, Pro job) and per layout (Phone, Desktop) asserting the exported constant's section order matches Requirement 4.1/10.3/10.4's prose order, and that the rendered DOM order follows the constant (so the constant cannot silently drift from the requirement or from the rendering).
@@ -338,7 +391,8 @@ For all strings `text`, `emergencyRuleFor(text).isEmergency` equals `replyTrigge
 **Property tests** (fast-check, ≥100 iterations each, tagged with the design property they implement):
 
 - `src/lib/jobs/trackerView.property.test.ts` — **Feature: screens-polish, Property 1: Job_Tracker maps every non-emergency status to exactly one view**. Generator: `fc.constantFrom('new','info_requested','accepted','declined','booked')` crossed with `fc.option(fc.string())` for the decline reason.
-- `src/lib/jobs/urgencyMeter.property.test.ts` — **Feature: screens-polish, Property 2: Urgency_Meter marks exactly one current step matching the label**. Generator: `fc.constantFrom('monitor','soon','urgent')`.
+- `src/components/results/urgencyBadge.property.test.ts` — **Feature: screens-polish, Property 2: The Urgency_Badge shows the label and colours of its urgency and no other**. Generator: `fc.constantFrom('monitor','soon','urgent')`; the test reads `URGENCY_BADGE_COLORS` and the label function, so it needs no rendering.
+- `src/lib/jobs/bookingCountdown.property.test.ts` — **Feature: screens-polish, Property 11: The Countdown_Function counts calendar days in the viewer's zone**. Generator: `fc.date()` pairs plus `fc.constantFrom('UTC','America/Toronto','Europe/London','Australia/Sydney','Pacific/Auckland')`, with an extra arbitrary that places instants within two days of each zone's daylight saving change. The oracle is an independent calendar-date comparison built from `Intl.DateTimeFormat` parts.
 - `src/components/pro/filterChipCounts.property.test.ts` — **Feature: screens-polish, Property 3: Filter_Chip counts always match their filtered result**. Generator: `fc.array(fc.record({ status: fc.constantFrom(...JOB_STATUSES), ... }))` using the existing `jobFixtures.ts` builder for the non-status fields.
 - `src/components/intake/liveSummary.property.test.ts` — **Feature: screens-polish, Property 4: Live_Summary text equals the Step 3 Review_Text for the same state**. Generator: the existing `lib/intake/testArbitraries.ts` `IntakeChoices` arbitrary (reused, not duplicated).
 - `src/lib/intake/answerMapper.test.ts` (existing file, unmodified) — **Property 5** is this file re-run as-is; the design note above documents why no new test file is needed.
@@ -349,6 +403,8 @@ For all strings `text`, `emergencyRuleFor(text).isEmergency` equals `replyTrigge
 - `src/lib/emergency/reasons.property.test.ts` — **Feature: screens-polish, Property 9: The reason-sentence mapping is total and exact**. Generator: `fc.oneof(fc.constantFrom('GAS_SMELL','ELECTRICAL_FIRE','WATER_ELECTRICAL','CO_ALARM'), fc.constant(undefined), fc.string())`.
 
 All property tests use the project's existing `fast-check` dependency and Vitest integration (no new package), configured for at least 100 runs (fast-check's default is already 100; tests that need more coverage for a small discrete domain — Properties 1, 2, 5, 9 — set `{ numRuns: 100 }` explicitly for consistency even though the input domain itself is small, per the workflow's minimum-iteration rule).
+
+**Baseline test**: `normalBaseline.test.ts` is updated on purpose for the changed Normal-theme classes (the Urgency_Badge colour tokens, the secondary-button class now shared by the Copy_Link_Button, the header logo row, the countdown line), with each class listed in the comment at the top of the test. The tasks phase also deletes the removed four-step display's component, mapper and tests (Requirement 19.16).
 
 **Final checkpoint** (Requirements 15.13 and 15.14, recorded in `BUILD_LOG.md`):
 

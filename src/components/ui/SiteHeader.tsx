@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useProChrome } from '@/components/pro/ProChromeContext';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { HeaderLogo } from '@/components/ui/HeaderLogo';
 import { HeaderSilhouette } from '@/components/ui/haunted/HeaderSilhouette';
 import { SECONDARY_BUTTON } from '@/components/ui/styles';
 
@@ -35,7 +36,8 @@ export function SiteHeader(props: SiteHeaderProps) {
         Skip to main content
       </a>
       <div className={inner}>
-        <div className={tag ? 'flex min-w-0 items-center gap-2.5' : 'flex items-center gap-2.5'}>
+        <div className={tag ? 'flex min-w-0 items-center gap-2.5 text-normal-accent haunted:text-haunted-accent' : 'flex items-center gap-2.5 text-normal-accent haunted:text-haunted-accent'}>
+          <HeaderLogo />
           <Link
             href="/"
             className={`text-[17px] font-bold tracking-tight text-normal-accent hover:text-normal-accent-hover active:text-normal-accent-hover haunted:hover:text-haunted-accent-hover haunted:active:text-haunted-accent-hover haunted:max-w-[200px] haunted:font-display haunted:font-normal haunted:tracking-wide haunted:text-haunted-accent ${isHome ? 'haunted:text-[26px] haunted:leading-[30px]' : tag ? 'haunted:text-xl haunted:leading-6 sm:haunted:text-2xl sm:haunted:leading-[30px]' : 'haunted:text-2xl haunted:leading-[30px]'}`}

@@ -43,6 +43,8 @@ export interface ProJobListItem {
   trade: string | null;              // null when emergency (Requirement 4.7)
   location: string;                  // answers.location
   status: JobStatus;
+  /** Read-only copy of the stored booked slot; only present when status is 'booked'. */
+  bookedSlot?: TimeSlot;
 }
 
 export interface ProJobDetailActive {
