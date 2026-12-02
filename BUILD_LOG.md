@@ -547,7 +547,7 @@ Nov 7 to 9: no build work. The plan was shortened that morning (Kiro Crew app, m
   - file paths fixed
   - one header approach (`ProChromeContext`)
 - Three additions came from live testing of spec 5: the room and duration dropdowns, the two-column desktop pages with a live summary, and the emergency reason sentence
-- A second developer joined the project as a GitHub collaborator on Nov 25, for tasks 5 to 10
+- Tasks 5 to 10 were built by Rahul.
 - Task 1, tokens and fonts: Inter self-hosted with `next/font/local`; Normal palette tokens, a 14 px card radius and badge colours in `tailwind.config.ts`; the shared recipes in `styles.ts` switched to the new tokens. The Normal baseline test was updated on purpose, with each changed class listed. 15 contrast rows added
 - Task 2, header and footer: `SiteHeader` and `SiteFooter` extracted from `layout.tsx`. The PRO tag and Log out moved into the header through `ProChromeContext` (Log out only when signed in). Page background token on the body. 16 more contrast rows and two small tests (the PRO tag, the single Log out). `GuidedIntake.navigation.test.tsx` got a 30 second timeout so load can't fail the Amplify build
 - Task 3, emergency reason:
@@ -608,7 +608,7 @@ All additions are optional. No field is renamed, removed or retyped.
 - `ChatEmergencyResponse` (`src/types/chat.ts`): `reasonSentence?: string`.
 - 409 `JOB_IS_EMERGENCY` body: `ApiErrorBody` (`src/types/job.ts`) and `apiErrorSchema`: `reasonSentence?: string`.
 
-## Dec 1, 2026 (Spec 6, screens-polish: tasks 5 to 10 and the final checkpoint)
+## Dec 1 to 2, 2026 (Spec 6, screens-polish: tasks 5 to 10 and the final checkpoint)
 
 **Done**
 - Task 5, result page:
@@ -637,9 +637,10 @@ All additions are optional. No field is renamed, removed or retyped.
   - Haunted contrast rows for the new pairs
   - theme parity tests (same order and text in both themes)
 - Review changes along the way:
-  - booking card and unselected filter chip borders now meet 3:1
+  - the unselected filter chip border now meets 3:1
   - raw colours in CopyLinkButton, JobBrief, ResultsView, IssueSummary and UrgencyBadge moved to the Normal tokens (UrgencyBadge to the badge tokens)
   - `src/app/icon.svg` (a house outline in the accent colour) added, so the browser no longer asks for /favicon.ico (it had returned a 404)
+- Run 4 (tasks 5 and 6) was live-checked on Dec 1: section order, copy link, tracker, accept and booking without a reload, declined end state, desktop columns, the emergency page and the favicon.
 - Task 10, browser check on localhost with Playwright MCP, Home page and /pro access code screen, at 390 and 1280 px, in Normal and Haunted (8 combinations):
   - no horizontal scroll, Inter loaded, header, footer link, page background #F6F7F9 in Normal
   - home title and Step 1 safety question first
@@ -662,12 +663,14 @@ All additions are optional. No field is renamed, removed or retyped.
 - The verification and browser runs were cut off several times when too much was asked in one go; they were split into smaller steps
 - `document.fonts` reports the Inter family under the name next/font gives it, not "Inter". The computed body font-family starts with that name and the font status is loaded
 - `SampleButton.test.tsx`'s image count raced with the desktop-only live summary thumbnail. The query now counts inside the "Your photos" card (assertion unchanged)
-- The unselected chip border and the booking card border were about 1.3:1; changed so tapped controls have a visible edge
+- The unselected filter chip border was about 1.3:1 and was darkened so the chip's edge is visible; the booking cards already used the darker field border
+- A laptop restart (likely Windows Update) cut Run 4 short on Dec 1. The changed files survived on disk; Kiro checked git status and tasks.md, reported which sub-tasks were done, partly done or not started, and finished the rest. Lesson: commit as soon as a run is approved.
+- The /pro page logs a 401 from /api/pro/jobs when nobody is logged in. This is expected: the page checks for a session that way and then shows the access code form. Left as is.
+- Dec 2: the Amplify console showed a new design and listed the app under a new-style address (haunted-house-inspector.amplify.app). The app's configured address stays https://main.d1vac6up7roci1.amplifyapp.com, which S3's CORS rule and NEXT_PUBLIC_APP_URL use. The environment variables were re-entered and the app redeployed; inspections and the Pro login were re-checked on the live site.
 - Optional tests skipped on purpose: 2.5, 4.9 to 4.11, 5.8, 6.6, 6.7, 7.5, 7.6, 8.7
 
 **Next**
-- Committed and pushed: bfdf173 (tasks 5 and 6) and d02231f (tasks 7 and 8)
-- Not committed yet: the task 9 and 10 changes. Commit them as "Spec 6 tasks 9 and 10: Haunted check and final checkpoint"
-- Owner's live-site check of the Results_Page, the booking section and the Pro_Job_Page
-- Retake the screenshots in docs/screenshots/
-- Then the hackathon submission checks
+- Committed and pushed: bfdf173 (tasks 5 and 6), d02231f (tasks 7 and 8), e2bc300 (tasks 9 and 10)
+- Dec 2: full live check in both themes at 390 and 1280 px, the safety-reviewer pass, the final screenshots
+- Dec 3: test like a judge, README, demo data, Weekly Reset links, video
+- Dec 4: Devpost write-up and submission
