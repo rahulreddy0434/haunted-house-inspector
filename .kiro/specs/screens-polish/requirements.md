@@ -486,3 +486,18 @@ Safety comes first. The fixed `EMERGENCY_MESSAGE`, the emergency rules of `safet
 18. THE App SHALL leave `src/lib/safety/`, `EMERGENCY_MESSAGE` and `src/components/sourceScan.test.ts` unchanged and SHALL add no npm package for this requirement.
 
 Note: Checked on the live site on Dec 2: the Pro job list shows the countdown under booked jobs.
+
+### Requirement 20: Judge-test polish (Dec 3)
+
+**User Story:** As a judge or first-time visitor, I want the value of the App and the sample button in view straight away, and Enter to send my chat message, so that I can try the App quickly.
+
+#### Acceptance Criteria
+
+1. THE Home_Page SHALL show the line "Get a plain-English idea of what it might be, who to call, how urgent it is and a rough cost range." directly under the h1, above the line "Add up to 5 photos, or one video up to 30 seconds.", in the same style as that line.
+2. THE Sample_Button SHALL read "No photo handy? Try it with a sample photo", SHALL stay a secondary button, and SHALL sit at the top of Step 1, under the title and intro lines and above the Safety_Group, so that it shows without scrolling on a laptop.
+3. THE Sample_Button SHALL show only on Step 1 while no file is selected, as before, and THE Guided_Intake SHALL show only one Sample_Button (none below the drop area).
+4. THE safety question SHALL stay the first question of Step 1.
+5. WHEN the user presses Enter in the chat message box, on the Results_Page and on the Pro_Job_Page, THE App SHALL send the message, and WHEN the user presses Shift+Enter, THE App SHALL add a new line and send nothing.
+6. THE App SHALL keep the Send button, SHALL NOT send an empty or spaces-only message by any route, SHALL NOT send on Enter while a send is in progress, and SHALL leave Enter alone while an input method is composing text.
+7. THE test suite SHALL include tests for the value line and its order, for the single Sample_Button, its label and its place above the safety question, for Enter, Shift+Enter, the empty message, the message while sending and the Send button, and the keyboard Tab order test SHALL list the Sample_Button first.
+8. THE App SHALL leave src/lib/safety/, EMERGENCY_MESSAGE and src/components/sourceScan.test.ts unchanged and SHALL add no npm package for this requirement.

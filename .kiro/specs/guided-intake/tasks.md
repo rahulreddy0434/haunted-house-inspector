@@ -160,11 +160,11 @@ Property tests for Properties 1, 2, 3, 4, 5 and 8 are required. So are the other
   - [x] 6.1 Build `StepProgress`, `ReviewList` and `SampleButton`
     - `StepProgress.tsx`: "Step N of 3", `role="progressbar"` with `aria-valuenow`, width-only inline style, no transition
     - `ReviewList.tsx`: Safety labels or "None selected", thumbnails (object URLs revoked on cleanup), `answers.location`, `answers.duration`, extras, each with a Change button
-    - `SampleButton.tsx`: "Try it with a sample photo"
+    - `SampleButton.tsx`: "No photo handy? Try it with a sample photo"
     - _Requirements: 3.2, 8.1, 8.2, 9.1, 11.4_
 
   - [x] 6.2 Build `StepOne`, `StepTwo` and `StepThree`
-    - Step 1 order: heading, Safety_Group, Live_Emergency_Notice, `DropZone`, Sample_Button (only while no file), error, Next
+    - Step 1 order: Sample_Button (only while no file), heading, Safety_Group, Live_Emergency_Notice, `DropZone`, error, Next (the Sample_Button moved to the top in `screens-polish` Requirement 20)
     - Step 2 order: heading, notice, Location_Select with Exact_Place_Text (required when Other), Duration_Select, Extras_Group with Something_Else_Text (only while the chip is on), error, Back, Next
     - Step 3 order: heading, notice, `ReviewList`, `DataRetentionNotice`, status panel, Back, "Inspect my home"
     - _Requirements: 2.2, 3.1, 3.4, 3.5, 3.6, 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 5.1, 5.7, 5.8, 5.9, 5.10, 5.11, 5.13, 8.3, 8.6, 8.7_

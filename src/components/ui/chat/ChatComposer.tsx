@@ -1,7 +1,7 @@
 'use client';
 
 import { useId, useRef, useState } from 'react';
-import type { FormEvent } from 'react';
+import type { FormEvent, KeyboardEvent } from 'react';
 import { Button } from '@/components/ui/Button';
 import { ERROR_TEXT, FIELD, MUTED } from '@/components/ui/styles';
 
@@ -31,8 +31,7 @@ export function ChatComposer({ onSend, sending, error }: ChatComposerProps) {
   const count = `${length}/${CHAT_TEXT_MAX}`;
   const describedBy = shownError ? `${countId} ${errorId}` : countId;
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function send() {
     if (sending || empty) return;
     const outcome = await onSend(text);
     if (outcome === 'sent') {
@@ -40,6 +39,19 @@ export function ChatComposer({ onSend, sending, error }: ChatComposerProps) {
       areaRef.current?.focus();
     }
     // After a refusal the text and the focus stay where they are.
+  }
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    void send();
+  }
+
+  // Enter sends, Shift+Enter adds a new line. Enter while an input method is composing
+  // text (for example choosing a character) is left alone.
+  function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return;
+    event.preventDefault();
+    void send();
   }
 
   return (
@@ -54,6 +66,7 @@ export function ChatComposer({ onSend, sending, error }: ChatComposerProps) {
           rows={3}
           value={text}
           onChange={(e) => setText(e.target.value)}
+          onKeyDown={handleKeyDown}
           aria-invalid={shownError ? true : undefined}
           aria-describedby={describedBy}
           className={`mt-1 block min-h-11 w-full rounded-lg px-3 py-2 text-base ${FIELD}`}

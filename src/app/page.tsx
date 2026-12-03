@@ -9,6 +9,9 @@ export default function Home() {
           Upload a photo or video of your problem.
         </h1>
         <p className="text-[15px] leading-[22px] text-normal-muted haunted:text-haunted-muted">
+          Get a plain-English idea of what it might be, who to call, how urgent it is and a rough cost range.
+        </p>
+        <p className="text-[15px] leading-[22px] text-normal-muted haunted:text-haunted-muted">
           Add up to 5 photos, or one video up to 30 seconds.
         </p>
       </header>

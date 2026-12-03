@@ -13,7 +13,7 @@ export function SampleButton({ onClick, disabled }: SampleButtonProps) {
       disabled={disabled}
       className={`min-h-11 min-w-11 rounded-lg px-4 py-2 text-base font-medium disabled:cursor-not-allowed disabled:opacity-60 ${SECONDARY_BUTTON}`}
     >
-      Try it with a sample photo
+      No photo handy? Try it with a sample photo
     </button>
   );
 }

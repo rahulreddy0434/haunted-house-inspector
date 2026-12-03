@@ -46,6 +46,12 @@ export function StepOne({
 
   return (
     <div className="space-y-6">
+      {!hasFiles && (
+        <div>
+          <SampleButton onClick={onSample} />
+        </div>
+      )}
+
       <StepHeading headingRef={headingRef}>Safety check and photos</StepHeading>
 
       <ChipGroup
@@ -65,8 +71,6 @@ export function StepOne({
         onValidationError={noop}
         onSelectionCleared={onSelectionCleared}
       />
-
-      {!hasFiles && <SampleButton onClick={onSample} />}
 
       <div role="alert">
         {message && <p className={`text-sm font-medium ${ERROR_TEXT}`}>{message}</p>}

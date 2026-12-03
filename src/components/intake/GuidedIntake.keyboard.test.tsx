@@ -49,8 +49,10 @@ async function renderStepTwo() {
 }
 
 describe('GuidedIntake keyboard: Step 1 Safety_Group', () => {
-  it('is a named group of four checkboxes with one Tab stop each, then the file picker and Next', async () => {
+  it('has the sample button first, then a named group of four checkboxes with one Tab stop each, then the file picker and Next', async () => {
     const user = await renderStepOne();
+    await user.tab();
+    expect(screen.getByRole('button', { name: 'No photo handy? Try it with a sample photo' })).toHaveFocus();
     const group = screen.getByRole('group', { name: SAFETY_NAME });
     const boxes = within(group).getAllByRole('checkbox');
     expect(boxes).toHaveLength(SAFETY_CHIPS.length);
@@ -62,14 +64,13 @@ describe('GuidedIntake keyboard: Step 1 Safety_Group', () => {
     await user.tab();
     expect(document.querySelector('input[type="file"]')).toHaveFocus();
     await user.tab();
-    expect(screen.getByRole('button', { name: 'Try it with a sample photo' })).toHaveFocus();
-    await user.tab();
     expect(screen.getByRole('button', { name: 'Next' })).toHaveFocus();
   });
 
   it('toggles each chip with Space', async () => {
     const user = await renderStepOne();
     const boxes = within(screen.getByRole('group', { name: SAFETY_NAME })).getAllByRole('checkbox');
+    await user.tab(); // the sample button comes first
     for (const box of boxes) {
       await user.tab();
       expect(box).not.toBeChecked();

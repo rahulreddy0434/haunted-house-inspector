@@ -122,13 +122,13 @@ src/
 │   │   ├── GuidedIntake.tsx              # owns useUpload + reducer; renders the current step
 │   │   ├── StepProgress.tsx              # "Step N of 3" + progress bar
 │   │   ├── StepHeading.tsx               # h2 with tabIndex -1 and a ref
-│   │   ├── StepOne.tsx                   # safety group, notice, DropZone, sample button
+│   │   ├── StepOne.tsx                   # sample button (top), safety group, notice, DropZone
 │   │   ├── StepTwo.tsx                   # Location_Select, Duration_Select, extras
 │   │   ├── StepThree.tsx                 # review, notice, send
 │   │   ├── ChipGroup.tsx                 # fieldset of native checkbox chips (multi-choice only)
 │   │   ├── FreeTextField.tsx             # label, input or textarea, counter, error
 │   │   ├── LiveEmergencyNotice.tsx       # EmergencyBanner while a Safety_Chip is on
-│   │   ├── SampleButton.tsx              # "Try it with a sample photo"
+│   │   ├── SampleButton.tsx              # "No photo handy? Try it with a sample photo"
 │   │   └── ReviewList.tsx                # answers list and thumbnails
 │   └── upload/
 │       ├── UploadStatusPanel.tsx         # NEW: stage text, UploadProgress, error cards (moved from UploadFlow)

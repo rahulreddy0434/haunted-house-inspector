@@ -8,7 +8,7 @@ The feature adds no change to the API or to the stored data. The dropdown and ch
 
 Safety comes first. Four Safety_Chips ask whether something dangerous is happening right now. They sit at the top of Step 1, above the file picker, so that a homeowner who smells gas sees the Emergency_Message before taking any photos. Choosing one shows the fixed `EMERGENCY_MESSAGE` on the page at once, in a plain style that no theme changes. The inspection is still sent to the server, and the server decides. Each Safety_Chip is converted into fixed wording that the existing Safety_Layer (`checkEmergency` in `src/lib/safety/safetyLayer.ts`) always matches, so the server returns the emergency result before the rate limiter and before Bedrock. This feature does not edit anything in `src/lib/safety/`, `src/lib/emergency/messages.ts` or the `/api/inspect` route handler.
 
-The feature also adds a "Try it with a sample photo" button so judges can test without their own photos, and it shows only real progress stages while an inspection runs.
+The feature also adds a "No photo handy? Try it with a sample photo" button so judges can test without their own photos, and it shows only real progress stages while an inspection runs.
 
 ### Existing code this feature touches
 
@@ -76,7 +76,7 @@ The feature also adds a "Try it with a sample photo" button so judges can test w
 - **Safety_Layer**: The server-side function `checkEmergency` and its caller in `src/app/api/inspect/route.ts`, as they work today.
 - **Emergency_Message**: The exact text of `EMERGENCY_MESSAGE` in `src/lib/emergency/messages.ts`.
 - **Live_Emergency_Notice**: The element on the Home_Page that shows the Emergency_Message while at least one Safety_Chip is selected. It uses the existing Emergency_Banner component and a fixed high-contrast style with no `haunted:` classes. On Step 1 it sits directly below the Safety_Group; on Step 2 and Step 3 it sits at the top of the Step content.
-- **Sample_Button**: The button "Try it with a sample photo" on Step 1, shown only while no file is selected.
+- **Sample_Button**: The button "No photo handy? Try it with a sample photo" on Step 1, shown only while no file is selected. It sits at the top of Step 1, under the page title and its intro lines and above the Safety_Group (moved by `screens-polish` Requirement 20).
 - **Sample_Photo**: One of the two image files in `public/samples/`: `wall-hole.jpeg` or `bathroom-tap.jpeg`.
 - **Sample_Manifest**: The single typed list that maps each Sample_Photo file to its pre-selected Chip answers (Location_Select, Duration_Select and Extras_Group only).
 - **Upload_Stage**: The first running stage, "Uploading photos", with real progress per file.

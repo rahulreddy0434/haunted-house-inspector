@@ -9,7 +9,7 @@ vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }),
 }));
 
-const SAMPLE_BUTTON = 'Try it with a sample photo';
+const SAMPLE_BUTTON = 'No photo handy? Try it with a sample photo';
 const FIRST = SAMPLE_MANIFEST[0];
 const SECOND = SAMPLE_MANIFEST[1];
 
