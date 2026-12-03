@@ -485,4 +485,4 @@ Safety comes first. The fixed `EMERGENCY_MESSAGE`, the emergency rules of `safet
 17. THE tasks of this feature SHALL add Contrast_Registry rows for the Header_Logo on the header background, the Copy_Link_Button and the Booking_Countdown_Line, in both themes.
 18. THE App SHALL leave `src/lib/safety/`, `EMERGENCY_MESSAGE` and `src/components/sourceScan.test.ts` unchanged and SHALL add no npm package for this requirement.
 
-Note: The Pro job list shows the countdown once GSI1 projects bookedSlot; that index change waits until after judging.
+Note: Checked on the live site on Dec 2: the Pro job list shows the countdown under booked jobs.

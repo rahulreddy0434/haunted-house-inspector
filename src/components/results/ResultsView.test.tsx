@@ -84,7 +84,7 @@ describe("ResultsView", () => {
     expect(banner.textContent).toBe(EMERGENCY_MESSAGE);
     const h1 = screen.getByRole("heading", { level: 1 });
     expect(banner.compareDocumentPosition(h1) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    const main = container.querySelector("main")!;
+    const main = container.firstElementChild as HTMLElement;
     expect(main.firstElementChild?.contains(banner)).toBe(true);
     expect(screen.getByText("Emergency")).toBeTruthy();
     expect(h1.textContent).toBe("Possible emergency");

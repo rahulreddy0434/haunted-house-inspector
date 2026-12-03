@@ -176,7 +176,7 @@ function NormalResult({ id, result, urgency, markEmergency }: NormalResultProps)
 
   // DOM order: back-link, left column, right column, help (RESULTS_LAYOUT.phone). No CSS reordering.
   return (
-    <main className={NORMAL_PAGE}>
+    <div className={NORMAL_PAGE}>
       {slot("back-link")}
       <div className={NORMAL_COLUMNS}>
         <div className={NORMAL_COLUMN}>{RESULTS_LAYOUT.desktop.left.map(slot)}</div>
@@ -185,7 +185,7 @@ function NormalResult({ id, result, urgency, markEmergency }: NormalResultProps)
         </div>
       </div>
       {slot("help")}
-    </main>
+    </div>
   );
 }
 
@@ -194,42 +194,42 @@ export function ResultsView({ id }: ResultsViewProps) {
   if (!result) {
     if (notFound) {
       return (
-        <main className={PAGE}>
+        <div className={PAGE}>
           <p className={`text-lg font-semibold ${TEXT}`}>Result could not be found</p>
           <NewInspectionLink />
           <HelpSection page="/inspect" jobId={id} />
-        </main>
+        </div>
       );
     }
     if (error) {
       return (
-        <main className={PAGE}>
+        <div className={PAGE}>
           <p role="alert" className="text-base font-medium text-normal-emergency haunted:text-haunted-error">
             {error}
           </p>
           <NewInspectionLink />
           <HelpSection page="/inspect" jobId={id} />
-        </main>
+        </div>
       );
     }
     // loading (or the brief moment before the first load starts)
     void loading;
     return (
-      <main className={PAGE}>
+      <div className={PAGE}>
         <StateText
           plain="Loading your result…"
           hauntedKey="resultLoading"
           role="status"
           className={TEXT}
         />
-      </main>
+      </div>
     );
   }
   const isEmergency = result.urgency === "emergency" || result.isEmergency;
   const urgency = isEmergency ? "emergency" : result.urgency;
   if (isEmergency) {
     return (
-      <main className={EMERGENCY_PAGE}>
+      <div className={EMERGENCY_PAGE}>
         <EmergencyScope />
         <div className="flex flex-col gap-3">
           <EmergencyBanner urgency="emergency" />
@@ -248,7 +248,7 @@ export function ResultsView({ id }: ResultsViewProps) {
             Start a new inspection
           </Link>
         </div>
-      </main>
+      </div>
     );
   }
   return <NormalResult id={id} result={result} urgency={urgency} markEmergency={markEmergency} />;

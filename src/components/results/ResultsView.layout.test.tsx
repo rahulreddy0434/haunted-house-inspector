@@ -139,7 +139,7 @@ describe("Emergency page (Requirements 5.1, 5.2, 15.4, 15.6)", () => {
   it("shows banner, reason directly under it, badge, h1 and the new-inspection link, in order", () => {
     setHook({ result });
     const { container } = render(<ResultsView id="x" />);
-    const main = container.querySelector("main")!;
+    const main = container.firstElementChild as HTMLElement;
     const banner = screen.getByText(EMERGENCY_MESSAGE);
     const reason = screen.getByText(EMERGENCY_REASON_SENTENCES.GAS_SMELL);
     // The banner's outermost element is a direct child of the wrapper that holds the reason line.
@@ -173,5 +173,20 @@ describe("Emergency page (Requirements 5.1, 5.2, 15.4, 15.6)", () => {
     expect(screen.queryByTestId("chat-panel-mock")).toBeNull();
     expect(screen.queryByText(/help/i, { selector: "h2, h3" })).toBeNull();
     expect(container.querySelector("[data-section]")).toBeNull();
+  });
+});
+
+describe("Main landmark (one per page, supplied by the layout)", () => {
+  it.each([
+    ["result page", normalResult],
+    ["emergency page", emergencyResult],
+  ])("the %s adds no main of its own", (_name, result) => {
+    setHook({ result });
+    const { container } = render(
+      <main id="main-content">
+        <ResultsView id="job-1" />
+      </main>,
+    );
+    expect(container.querySelectorAll("main, [role='main']")).toHaveLength(1);
   });
 });
