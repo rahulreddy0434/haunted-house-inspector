@@ -2,6 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { checkEmergency, applyOverrides } from './safetyLayer';
 import type { BedrockInspectionResponse } from '@/types/bedrock';
 import type { ContextAnswers } from '@/types/inspection';
+import { DURATION_OPTIONS, EXTRAS_OPTIONS, LOCATION_OPTIONS } from '@/lib/intake/options';
+import { SAMPLE_MANIFEST } from '@/lib/intake/sampleManifest';
 
 const ctx = (location: string, duration = '', recentChanges = ''): ContextAnswers => ({
   location,
@@ -199,5 +201,90 @@ describe('applyOverrides', () => {
     });
     expect(r).toMatchObject({ id: 'abc', s3Keys: ['k1'], answers });
     expect(applyOverrides(bedrock, { isEmergency: false }, 'Plumber').s3Keys).toEqual([]);
+  });
+});
+
+describe('checkEmergency: Run 8 detector terms', () => {
+  it.each([
+    ['the outlet is smoking', 'ELECTRICAL_FIRE'],
+    ['flames coming from the power strip', 'ELECTRICAL_FIRE'],
+    ['crackling from the light switch', 'ELECTRICAL_FIRE'],
+    ['burnt smell from the space heater', 'ELECTRICAL_FIRE'],
+    ['water pouring onto the dishwasher plug', 'WATER_ELECTRICAL'],
+    ['propane smell in the garage', 'GAS_SMELL'],
+    ['sulphur stench near the gas meter', 'GAS_SMELL'],
+    ['it smells like eggs in the hall', 'GAS_SMELL'],
+    ['the monoxide alarm is beeping', 'CO_ALARM'],
+    ['the CO sensor is going off', 'CO_ALARM'],
+    ['a burned smell from the extension cord', 'ELECTRICAL_FIRE'],
+    ['I noticed a smell of burning near the fuse', 'ELECTRICAL_FIRE'],
+  ])('%s', (text, code) => {
+    expect(check(text)).toEqual({ isEmergency: true, triggeredCondition: code });
+  });
+  it.each([
+    'the bulb burned out',
+    'the bulb is burnt out',
+    'the fireplace has a draft',
+    'water meter is leaking',
+    'my CO2 tank is empty',
+    'the oven is not heating',
+    'smoke-free stove top, microwave is loud',
+    'there are fumes from the paint',
+  ])('does not trigger: %s', (text) => {
+    expect(check(text)).toEqual({ isEmergency: false });
+  });
+  it('does not trigger for any guided-intake chip label on its own', () => {
+    for (const label of [...LOCATION_OPTIONS, ...DURATION_OPTIONS, ...EXTRAS_OPTIONS]) {
+      expect(checkEmergency({ contextAnswers: ctx(label, label, label) })).toEqual({ isEmergency: false });
+    }
+  });
+  it('does not trigger for the sample photo answers', () => {
+    for (const s of SAMPLE_MANIFEST) {
+      expect(
+        checkEmergency({ contextAnswers: ctx(s.location, s.duration, s.extras.join(', ')) }),
+      ).toEqual({ isEmergency: false });
+    }
+  });
+});
+
+describe('applyOverrides: widened DIY filter', () => {
+  const run = (over: Partial<BedrockInspectionResponse>, trade = 'Plumber', answers = ctx('Kitchen')) =>
+    applyOverrides({ ...bedrock, ...over }, { isEmergency: false }, trade, { answers });
+  it.each([
+    'heating',
+    'Furnace engineer',
+    'Boiler engineer',
+    'HVAC technician',
+    'Electrician',
+    'Electrical contractor',
+    'Fuse specialist',
+    'Circuit repair',
+    'Socket installer',
+    'Switch fitter',
+    'Thermostat installer',
+    'Radiator fitter',
+    'Flue specialist',
+    'Chimney sweep',
+    'Propane supplier',
+    'LPG engineer',
+  ])('drops DIY steps for the trade %s', (trade) => {
+    expect(run({}, trade).diySteps).toEqual([]);
+  });
+  it.each([
+    ['likelyIssue', { likelyIssue: 'A faulty thermostat' }],
+    ['jobBrief', { jobBrief: 'The radiator is cold.' }],
+    ['diySteps', { diySteps: ['Reset the fuse'] }],
+    ['followUpQuestions', { followUpQuestions: ['Is the chimney blocked?'] }],
+  ])('drops DIY steps when %s mentions a gas, electrical or heating word', (_name, over) => {
+    expect(run(over as Partial<BedrockInspectionResponse>).diySteps).toEqual([]);
+  });
+  it('drops DIY steps when the homeowner answers mention one', () => {
+    expect(run({}, 'Plumber', ctx('Kitchen', 'A few days', 'The light switch buzzes')).diySteps).toEqual([]);
+    expect(run({}, 'Plumber', ctx('Boiler room')).diySteps).toEqual([]);
+  });
+  it('keeps DIY steps for a plumbing leak with no electrical or gas words', () => {
+    expect(run({}, 'Plumber', ctx('Kitchen', 'A few days', 'Dripping or leaking water')).diySteps).toEqual([
+      'Place a bucket',
+    ]);
   });
 });

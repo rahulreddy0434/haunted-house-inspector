@@ -333,4 +333,36 @@ describe('useChatThread polling', () => {
     await advance(1);
     expect(gets()).toHaveLength(count + 1);
   });
+
+  it('sends a 600-character message containing "I smell gas" and ends in emergency', async () => {
+    const { gets, posts } = stubFetch();
+    const { result } = mount();
+    await advance(0);
+    await respond(gets()[0], 200, readBody());
+    const text = `I smell gas ${'x'.repeat(588)}`;
+    let sent: Promise<string> | undefined;
+    act(() => {
+      sent = result.current.send(text);
+    });
+    await advance(0);
+    expect(JSON.parse(String((vi.mocked(fetch).mock.calls.at(-1)?.[1] as RequestInit).body)).text).toHaveLength(600);
+    await respond(posts()[0], 200, { status: 'emergency', message: 'x' });
+    await expect(sent).resolves.toBe('emergency');
+    expect(onEmergency).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows "Messages can be up to 500 characters." when the server rejects a long non-emergency message', async () => {
+    const { gets, posts } = stubFetch();
+    const { result } = mount();
+    await advance(0);
+    await respond(gets()[0], 200, readBody());
+    let sent: Promise<string> | undefined;
+    act(() => {
+      sent = result.current.send('x'.repeat(600));
+    });
+    await advance(0);
+    await respond(posts()[0], 400, { error: 'INVALID_REQUEST', message: 'Your reply is too long.' });
+    await expect(sent).resolves.toBe('refused');
+    expect(result.current.sendError).toBe('Messages can be up to 500 characters.');
+  });
 });

@@ -4,7 +4,6 @@ import { useId, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Button } from '@/components/ui/Button';
 import { ERROR_TEXT, FIELD, MUTED } from '@/components/ui/styles';
-import { REPLY_TOO_LONG_MESSAGE } from '@/lib/jobs/copy';
 
 export const CHAT_TEXT_MAX = 500;
 
@@ -26,15 +25,15 @@ export function ChatComposer({ onSend, sending, error }: ChatComposerProps) {
   const [text, setText] = useState('');
 
   const length = text.length;
-  const tooLong = text.trim().length > CHAT_TEXT_MAX;
   const empty = text.trim().length === 0;
-  const shownError = tooLong ? REPLY_TOO_LONG_MESSAGE : error;
-  const count = tooLong ? `${length}/${CHAT_TEXT_MAX}, too long` : `${length}/${CHAT_TEXT_MAX}`;
+  // Long text is still sent: the server runs its safety check before it checks the length.
+  const shownError = error;
+  const count = `${length}/${CHAT_TEXT_MAX}`;
   const describedBy = shownError ? `${countId} ${errorId}` : countId;
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (sending || empty || tooLong) return;
+    if (sending || empty) return;
     const outcome = await onSend(text);
     if (outcome === 'sent') {
       setText('');
@@ -68,7 +67,7 @@ export function ChatComposer({ onSend, sending, error }: ChatComposerProps) {
           </p>
         ) : null}
       </div>
-      <Button type="submit" disabled={sending || empty || tooLong}>
+      <Button type="submit" disabled={sending || empty}>
         {sending ? 'Sending…' : 'Send'}
       </Button>
     </form>

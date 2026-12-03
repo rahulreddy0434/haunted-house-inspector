@@ -116,3 +116,28 @@ Reviewed against `.kiro/steering/safety.md`: `src/lib/safety/`, `src/lib/prompts
 | 16. Emergencies skip the rate limiter | Not fixing | Required by `safety.md`. |
 | 17. Rate limiter logs the full error | Fix now | Fix 5: log `error.name` only. |
 | 18. Homeowner text in the prompt | Fix now | Fix 6: the prompt says answers are information, not instructions. |
+
+## Second review (Dec 2)
+Second safety-reviewer pass, handled in Run 8. 19 findings. `EMERGENCY_MESSAGE` and `sourceScan.test.ts` are unchanged.
+### High
+1. **Fire words missing (smoking, flames, fire, appliances, cords).** Fixed in Run 8: new fire and electrical terms. Oven, stove and microwave were left out, and a burning smell with no electrical word doesn't trigger, to avoid false alarms from cooking and furnace dust.
+2. **DIY filter missed heating, electrical and gas terms, and checked too little text.** Fixed in Run 8: wider terms, and it now checks the trade, issue, brief, steps, follow-up questions and answers.
+3. **Help form field checks ran before the server safety check.** Fixed in Run 8: the form always posts, and the server decides.
+### Medium
+4. **Water-near-electrics words missing (plug, wire, cord, switch, appliance).** Fixed in Run 8; meter left out (water meters are plumbing).
+5. **Gas and CO words missing (propane, sulphur, stench, monoxide, CO detector).** Fixed in Run 8; fumes and CO2 left out to avoid false alarms.
+6. **Chat blocked messages over 500 characters before the server check.** Fixed in Run 8.
+7. **No live notice for typed free text on the home page.** Accepted for the hackathon: the server checks typed text before the rate limiter, /api/upload-url has no rate limit, and the safety chips show the notice at once. The reviewer's worry that a 429 could hide an emergency doesn't apply.
+8. **A failed chat emergency save left the database out of step.** Fixed in Run 8: one retry, then the error name is logged.
+9. **Tradesperson messages and decline reasons aren't screened for DIY advice.** Accepted for the hackathon: pilot tradespeople use a demo access code; a fixed DIY warning comes after judging.
+### Low
+10. **Oversized or malformed bodies get 413 or 400 before the safety check.** Accepted: rare, with reasonable size caps.
+11. **The emergency banner shows alongside the rest of the form.** Accepted: the server still decides the result.
+12. **The help form keyed the emergency off the server's message text.** Fixed in Run 8: it keys off status "emergency" and shows the fixed EMERGENCY_MESSAGE.
+13. **Free text cut to the length limit before sending.** Accepted: the text boxes stop typing at the limit.
+14. **A chat or reply override keeps the AI's likelyIssue on the Pro emergency view.** Accepted: the Pro sees the emergency note and reason sentence first; fix after judging.
+15. **A cached normal result can show if both the page load and the status poll fail.** Accepted: needs two failures; fix after judging.
+16. **The Pro job page doesn't re-check the job when the tab regains focus.** Accepted: the server blocks every Pro action on an emergency job with 409.
+17. **The job id is in the help email, and the privacy line didn't mention storage.** Partly fixed in Run 8: the privacy line now says the message is kept for 30 days; the job id stays, because the email goes only to the owner's inbox.
+18. **The help limiter's IP hash is unsalted SHA-256.** Accepted: the records expire daily; switch to HMAC with SESSION_SECRET after judging.
+19. **The reviewer couldn't confirm the /api/inspect order (rule 4).** Confirmed: the safety check runs before the rate limiter and Bedrock, and a guided-intake route test proves it.

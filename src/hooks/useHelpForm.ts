@@ -31,8 +31,6 @@ export interface UseHelpFormReturn {
   phase: HelpPhase;
   /** Visitor-facing text for phase "error" (and the limit message). */
   errorText: string | null;
-  /** Fixed safety text for phase "emergency". */
-  emergencyMessage: string | null;
   /** The trimmed email the visitor submitted; kept after the form clears (phase "sent"). */
   sentEmail: string;
   /** Attach to the <form>; used to focus the first invalid field by name. */
@@ -70,7 +68,6 @@ export function useHelpForm({ page, side, jobId }: UseHelpFormOptions): UseHelpF
   const [errors, setErrors] = useState<HelpFieldErrors>({});
   const [phase, setPhase] = useState<HelpPhase>('idle');
   const [errorText, setErrorText] = useState<string | null>(null);
-  const [emergencyMessage, setEmergencyMessage] = useState<string | null>(null);
   const [sentEmail, setSentEmail] = useState('');
   const formRef = useRef<HTMLFormElement | null>(null);
   const busy = useRef(false);
@@ -108,25 +105,21 @@ export function useHelpForm({ page, side, jobId }: UseHelpFormOptions): UseHelpF
         side,
         ...(jobId ? { jobId } : {}),
       });
+      // Client field checks never stop the post: the server's safety check must always run first.
+      const clientErrors: HelpFieldErrors = {};
       if (!parsed.success) {
-        const found: HelpFieldErrors = {};
         for (const issue of parsed.error.issues) {
           const key = String(issue.path[0] ?? '');
-          if (isFieldName(key)) found[key] = HELP_FIELD_MESSAGES[key];
-        }
-        if (Object.keys(found).length > 0) {
-          setErrors(found);
-          setErrorText(null);
-          setPhase('idle');
-          focusFirstInvalid(found);
-          return;
+          if (isFieldName(key)) clientErrors[key] = HELP_FIELD_MESSAGES[key];
         }
       }
+      const hasClientErrors = Object.keys(clientErrors).length > 0;
 
       busy.current = true;
-      setErrors({});
+      setErrors(clientErrors);
       setErrorText(null);
       setPhase('sending');
+      if (hasClientErrors) focusFirstInvalid(clientErrors);
       try {
         const response = await fetch('/api/help', {
           method: 'POST',
@@ -151,10 +144,16 @@ export function useHelpForm({ page, side, jobId }: UseHelpFormOptions): UseHelpF
         if (!alive.current) return;
         const body = readBody(raw);
 
-        if (response.ok && body.status === 'emergency' && body.message) {
-          setEmergencyMessage(body.message);
+        // The emergency is keyed off status alone. The text shown is the fixed constant, never the server's.
+        if (response.ok && body.status === 'emergency') {
+          setErrors({});
           setValues(EMPTY);
           setPhase('emergency');
+          return;
+        }
+        if (hasClientErrors) {
+          // Not an emergency: show the field errors found in the browser.
+          setPhase('idle');
           return;
         }
         if (response.ok && (body.status === 'sent' || body.status === 'ok')) {
@@ -183,5 +182,5 @@ export function useHelpForm({ page, side, jobId }: UseHelpFormOptions): UseHelpF
     [values, page, side, jobId, focusFirstInvalid],
   );
 
-  return { values, errors, phase, errorText, emergencyMessage, sentEmail, formRef, setValue, submit };
+  return { values, errors, phase, errorText, sentEmail, formRef, setValue, submit };
 }

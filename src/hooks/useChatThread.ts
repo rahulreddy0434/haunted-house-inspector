@@ -5,6 +5,7 @@ import { z } from 'zod';
 import type { BookingData, ChatMessage, ChatSide } from '@/types/chat';
 import type { JobStatus } from '@/types/job';
 import { chatAccess } from '@/lib/chat/rules';
+import { CHAT_TOO_LONG_MESSAGE } from '@/lib/jobs/copy';
 import { pollDelayMs } from '@/lib/chat/pollSchedule';
 import { mergeThread } from '@/lib/chat/thread';
 import {
@@ -306,6 +307,13 @@ export function useChatThread(options: UseChatThreadOptions): UseChatThreadRetur
             handleEmergency();
             return 'emergency';
           }
+        }
+        if (
+          (response.status === 400 && text.trim().length > 500) ||
+          response.status === 413
+        ) {
+          setSendError(CHAT_TOO_LONG_MESSAGE);
+          return 'refused';
         }
         setSendError(errorBody.message ?? SEND_FAILED_TEXT);
         return 'refused';

@@ -41,9 +41,44 @@ const PROXIMITY = 200;
 /** Terms matched as whole words only (not adjacent to a letter or digit). */
 const WHOLE_WORD_TERMS = new Set(['gas', 'co']);
 
-const GAS_NEAR = ['smell', 'odor', 'odour', 'leak', 'hiss'];
-const FIRE_HEAT = ['spark', 'burning', 'burnt', 'scorch', 'charred', 'arcing', 'smoke', 'melt'];
+/**
+ * A term written "w:term" matches as a whole word, with an optional plural ("switches", "flames").
+ * "plugged", "switched", "confused" and "record" are not matches.
+ */
+const WORD_PREFIX = 'w:';
+
+/** A term that does not match when this text follows it ("burnt out" is a bulb, not a fire). */
+const NOT_FOLLOWED_BY: Record<string, string> = { burnt: ' out' };
+
+const GAS_WORDS = ['gas', 'w:propane'];
+const GAS_NEAR = ['smell', 'odor', 'odour', 'leak', 'hiss', 'stench', 'stink', 'sulfur', 'sulphur'];
+const GAS_PHRASES = ['rotten egg', 'smell like egg', 'smells like egg'];
+const FIRE_HEAT = [
+  'spark',
+  'burning',
+  'burnt',
+  'burned smell',
+  'burnt smell',
+  'scorch',
+  'charred',
+  'arcing',
+  'smoke',
+  'smoking',
+  'smoky',
+  'w:fire',
+  'w:flame',
+  'sizzling',
+  'crackling',
+  'melt',
+];
 const FIRE_ELECTRIC = [
+  'w:cord',
+  'power strip',
+  'charger',
+  'heater',
+  'w:lamp',
+  'w:fuse',
+  'circuit',
   'outlet',
   'socket',
   'plug',
@@ -65,6 +100,13 @@ const FIRE_ELECTRIC = [
 ];
 const WATER_TERMS = ['water', 'flood', 'leak', 'wet', 'drip', 'puddle', 'soak', 'burst'];
 const WATER_ELECTRIC = [
+  'w:plug',
+  'w:wire',
+  'w:cord',
+  'power strip',
+  'w:switch',
+  'w:fuse',
+  'appliance',
   'outlet',
   'socket',
   'panel',
@@ -79,7 +121,7 @@ const WATER_ELECTRIC = [
   'pot light',
 ];
 
-const CO_PHRASES = ['carbon monoxide', 'co alarm', 'co detector', 'co monitor'];
+const CO_PHRASES = ['carbon monoxide', 'monoxide', 'co alarm', 'co detector', 'co monitor', 'co sensor'];
 
 const ZERO_WIDTH = /[\u00AD\u200B-\u200D\u2060\uFEFF]/g;
 const DASHES = /[-\u2010-\u2015\u2212]/g;
@@ -103,19 +145,26 @@ function isAlnum(ch: string | undefined): boolean {
 }
 
 /** All (possibly overlapping) occurrences of `term` in lowercase `text`. */
-function findAll(text: string, term: string): Span[] {
+function findAll(text: string, rawTerm: string): Span[] {
   const spans: Span[] = [];
+  const pluralWord = rawTerm.startsWith(WORD_PREFIX);
+  const term = pluralWord ? rawTerm.slice(WORD_PREFIX.length) : rawTerm;
   // Whole-word check applies to the leading 'co'/'gas' token of the term.
   const wholeWord = WHOLE_WORD_TERMS.has(term) || term.startsWith('co ');
   const wholeWordTrailing = WHOLE_WORD_TERMS.has(term);
+  const blocked = NOT_FOLLOWED_BY[term];
   let from = 0;
   while (from <= text.length - term.length) {
     const idx = text.indexOf(term, from);
     if (idx === -1) break;
     const end = idx + term.length;
-    const okBefore = !wholeWord || !isAlnum(text[idx - 1]);
-    const okAfter = !wholeWordTrailing || !isAlnum(text[end]);
-    if (okBefore && okAfter) spans.push({ start: idx, end });
+    const okBefore = !(wholeWord || pluralWord) || !isAlnum(text[idx - 1]);
+    const okAfter =
+      (!wholeWordTrailing && !pluralWord) ||
+      !isAlnum(text[end]) ||
+      (pluralWord && /^e?s(?![a-z0-9])/i.test(text.slice(end, end + 3)));
+    const allowed = blocked === undefined || !text.startsWith(blocked, end);
+    if (okBefore && okAfter && allowed) spans.push({ start: idx, end });
     from = idx + 1;
   }
   return spans;
@@ -139,7 +188,10 @@ function anyNear(a: Span[], b: Span[]): boolean {
 function detect(rawText: string): EmergencyConditionCode | undefined {
   const text = normalise(rawText).toLowerCase();
 
-  if (text.includes('rotten egg') || anyNear(findAll(text, 'gas'), findAny(text, GAS_NEAR))) {
+  if (
+    GAS_PHRASES.some((p) => text.includes(p)) ||
+    anyNear(findAny(text, GAS_WORDS), findAny(text, GAS_NEAR))
+  ) {
     return 'GAS_SMELL';
   }
   if (CO_PHRASES.some((p) => findAll(text, p).length > 0)) {
@@ -176,11 +228,31 @@ export function checkEmergency(input: SafetyCheckInput): SafetyCheckResult {
   return { isEmergency: false };
 }
 
-const NO_DIY_TRADE_KEYWORDS = ['electric', 'gas', 'hvac', 'furnace', 'heat', 'boiler', 'propane'];
+const NO_DIY_TRADE_KEYWORDS = [
+  'electric',
+  'gas',
+  'hvac',
+  'furnace',
+  'heat',
+  'boiler',
+  'propane',
+  'lpg',
+  'fuse',
+  'circuit',
+  'socket',
+  'switch',
+  'thermostat',
+  'radiator',
+  'flue',
+  'chimney',
+];
 
-/** Terms in likelyIssue or jobBrief that mean gas, electrical or heating work. */
+/**
+ * Terms that mean gas, electrical or heating work. Checked in the trade, likelyIssue, jobBrief,
+ * DIY steps, follow-up questions and the homeowner's answers.
+ */
 const NO_DIY_TEXT_PATTERN =
-  /\bgas\b|propane|pilot light|furnace|boiler|water heater|heater|electrical|wiring|breaker|panel|outlet/i;
+  /\bgas\b|\blpg\b|propane|pilot light|furnace|boiler|water heater|heater|heating|hvac|electric|wiring|\bwires?\b|breaker|panel|outlet|\bfuses?\b|circuit|\bsockets?\b|\bswitch(?:es)?\b|thermostat|radiator|\bflue\b|chimney/i;
 
 /**
  * Merges the Bedrock result with the safety result. Emergency always wins:
@@ -197,10 +269,18 @@ export function applyOverrides(
   context: OverrideContext = {},
 ): InspectionResult {
   const tradeLower = trade.toLowerCase();
+  const answers = context.answers;
+  const scanned = [
+    trade,
+    bedrockResult.likelyIssue,
+    bedrockResult.jobBrief,
+    ...bedrockResult.diySteps,
+    ...bedrockResult.followUpQuestions,
+    ...(answers ? [answers.location, answers.duration, answers.recentChanges] : []),
+  ];
   const dangerousTrade =
     NO_DIY_TRADE_KEYWORDS.some((k) => tradeLower.includes(k)) ||
-    NO_DIY_TEXT_PATTERN.test(bedrockResult.likelyIssue) ||
-    NO_DIY_TEXT_PATTERN.test(bedrockResult.jobBrief);
+    scanned.some((t) => NO_DIY_TEXT_PATTERN.test(t));
   const emergency = safetyResult.isEmergency;
 
   return {

@@ -204,11 +204,15 @@ export async function runChatSend(request: Request, id: string, side: ChatSide):
   if (side === 'homeowner' && replyTriggersEmergency(text)) {
     const triggeredRule = emergencyRuleFor(text).rule;
     if (jobIdSchema.safeParse(id).success) {
-      try {
-        // Empty reply text: the override is applied and the Trigger text is stored nowhere.
-        await applySafetyOverride(id, '', new Date().toISOString(), triggeredRule);
-      } catch (error: unknown) {
-        console.error('Safety override failed', errorName(error));
+      // Empty reply text: the override is applied and the Trigger text is stored nowhere.
+      // One retry; if it still fails, log the error name only and still return the emergency message.
+      for (let attempt = 0; attempt < 2; attempt += 1) {
+        try {
+          await applySafetyOverride(id, '', new Date().toISOString(), triggeredRule);
+          break;
+        } catch (error: unknown) {
+          if (attempt === 1) console.error('Safety override failed', errorName(error));
+        }
       }
     }
     return noStoreJson(200, emergencyResponseBody(triggeredRule));

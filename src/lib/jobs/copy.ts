@@ -46,6 +46,8 @@ export const REPLY_TOO_LARGE_MESSAGE = "Please shorten your reply.";
 /** Reply messages for code INVALID_REQUEST (Requirement 9.12). */
 export const REPLY_TOO_LONG_MESSAGE =
   "Your reply is too long. Please shorten it to 500 characters or fewer.";
+/** Shown in the chat when the server rejects a non-emergency message for length. */
+export const CHAT_TOO_LONG_MESSAGE = "Messages can be up to 500 characters.";
 export const REPLY_EMPTY_MESSAGE = "Please write a reply before sending.";
 
 /** Shown above the access code form after a Pro session ends (Requirement 3.10). */
