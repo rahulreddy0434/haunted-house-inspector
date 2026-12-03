@@ -236,7 +236,7 @@ The feature also adds a "No photo handy? Try it with a sample photo" button so j
    - `wall-hole.jpeg` (a large hole in the drywall next to an outlet): Location "Living room", Duration "Just noticed today", Extras none.
    - `bathroom-tap.jpeg` (corrosion and mineral stains around the base of a bathroom tap): Location "Bathroom", Duration "A month or more", Extras "Water stain or damp patch".
    - `garage-door.jpeg` (a dented garage door panel, bent where two sections meet): Location "Garage", Duration "A few days", Extras none.
-   - `siding.jpeg` (wavy, uneven siding boards above a window, circled in red): Location "Outside (walls, yard or gutters)", Duration "A few weeks", Extras "After heavy rain or a storm".
+   - `siding.jpeg` (wavy, uneven siding boards above a window, circled in red): Location "Outside (walls, yard or gutters)", Duration "A few weeks", Extras none.
 10. FOR ALL entries in the Sample_Manifest, THE chosen labels SHALL be members of the Location_Options, the Duration_Options and the Extras_Options.
 ### Requirement 10: Real progress stages while inspecting
 

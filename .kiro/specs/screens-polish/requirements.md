@@ -483,8 +483,7 @@ Safety comes first. The fixed `EMERGENCY_MESSAGE`, the emergency rules of `safet
 15. THE test suite SHALL include tests of the Countdown_Function for today, tomorrow, several days ahead, a passed time, and a booked time on the other side of a daylight saving change from the current time, and tests that the Header_Logo is `aria-hidden` and present on the Emergency_Page header.
 16. THE tasks of this feature SHALL remove the four-step meter component, its step-mapping module and the tests of both, and SHALL update the Normal_Baseline_Test on purpose for the changed Normal-theme classes, listing each changed class in its top comment (Requirement 1, criterion 9).
 17. THE tasks of this feature SHALL add Contrast_Registry rows for the Header_Logo on the header background, the Copy_Link_Button and the Booking_Countdown_Line, in both themes.
-18. THE Sample_Button SHALL rotate through four Sample_Photos (`wall-hole`, `bathroom-tap`, `garage-door`, `siding`) and SHALL remember the last one that loaded in `localStorage` key `hhi_sample`, as `guided-intake` Requirement 9 says, so that a judge sees a different sample after a reload.
-9. THE App SHALL leave `src/lib/safety/`, `EMERGENCY_MESSAGE` and `src/components/sourceScan.test.ts` unchanged and SHALL add no npm package for this requirement.
+18. THE App SHALL leave `src/lib/safety/`, `EMERGENCY_MESSAGE` and `src/components/sourceScan.test.ts` unchanged and SHALL add no npm package for this requirement.
 
 Note: Checked on the live site on Dec 2: the Pro job list shows the countdown under booked jobs.
 
@@ -501,4 +500,5 @@ Note: Checked on the live site on Dec 2: the Pro job list shows the countdown un
 5. WHEN the user presses Enter in the chat message box, on the Results_Page and on the Pro_Job_Page, THE App SHALL send the message, and WHEN the user presses Shift+Enter, THE App SHALL add a new line and send nothing.
 6. THE App SHALL keep the Send button, SHALL NOT send an empty or spaces-only message by any route, SHALL NOT send on Enter while a send is in progress, and SHALL leave Enter alone while an input method is composing text.
 7. THE test suite SHALL include tests for the value line and its order, for the single Sample_Button, its label and its place above the safety question, for Enter, Shift+Enter, the empty message, the message while sending and the Send button, and the keyboard Tab order test SHALL list the Sample_Button first.
-8. THE App SHALL leave src/lib/safety/, EMERGENCY_MESSAGE and src/components/sourceScan.test.ts unchanged and SHALL add no npm package for this requirement.
+8. THE Sample_Button SHALL rotate through four Sample_Photos (`wall-hole`, `bathroom-tap`, `garage-door`, `siding`) and SHALL remember the last one that loaded in `localStorage` key `hhi_sample`, as `guided-intake` Requirement 9 says, so that a judge sees a different sample after a reload.
+9. THE App SHALL leave `src/lib/safety/`, `EMERGENCY_MESSAGE` and `src/components/sourceScan.test.ts` unchanged and SHALL add no npm package for this requirement.

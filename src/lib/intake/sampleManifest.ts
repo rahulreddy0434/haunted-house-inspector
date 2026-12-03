@@ -35,7 +35,7 @@ export const SAMPLE_MANIFEST: readonly SampleEntry[] = [
     description: 'Wavy, uneven siding boards above a window, circled in red',
     location: 'Outside (walls, yard or gutters)',
     duration: 'A few weeks',
-    extras: ['After heavy rain or a storm'],
+    extras: [],
   },
 ];
 
