@@ -16,6 +16,7 @@ import { mapAnswers } from '@/lib/intake/answerMapper';
 import { NO_FILES_MESSAGE, SAMPLE_FAILED_MESSAGE } from '@/lib/intake/copy';
 import { initialIntakeState, intakeReducer, type IntakeAction } from '@/lib/intake/intakeReducer';
 import { loadSample } from '@/lib/intake/loadSample';
+import { readSampleIndex, writeSampleIndex } from '@/lib/intake/sampleMemory';
 import { SAMPLE_MANIFEST, nextSampleIndex } from '@/lib/intake/sampleManifest';
 import { validateStep, type StepProblem } from '@/lib/intake/stepValidation';
 import { HOME_LAYOUT, type HomeSectionId } from '@/lib/layout/sections';
@@ -156,7 +157,9 @@ export function GuidedIntake() {
   const handleSample = async () => {
     if (sampleLoading.current) return;
     sampleLoading.current = true;
-    const index = nextSampleIndex(lastSampleIndex.current, SAMPLE_MANIFEST.length);
+    // The remembered index wins; without one, the in-memory index keeps the rotation going.
+    const previous = readSampleIndex(SAMPLE_MANIFEST.length) ?? lastSampleIndex.current;
+    const index = nextSampleIndex(previous, SAMPLE_MANIFEST.length);
     const entry = SAMPLE_MANIFEST[index];
     try {
       const file = await loadSample(entry);
@@ -173,6 +176,7 @@ export function GuidedIntake() {
         extras: entry.extras,
       });
       lastSampleIndex.current = index;
+      writeSampleIndex(index);
       setSampleError(null);
       setProblem(null);
     } catch {

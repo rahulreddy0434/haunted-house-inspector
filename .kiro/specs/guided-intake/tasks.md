@@ -89,7 +89,7 @@ Property tests for Properties 1, 2, 3, 4, 5 and 8 are required. So are the other
     - _Requirements: 3.7, 3.8, 3.10, 3.11, 5.5, 5.6, 5.10, 5.12, 9.4, 9.6_
 
   - [x] 3.2 Implement Sample_Manifest and `loadSample`
-    - Create `src/lib/intake/sampleManifest.ts` with exactly two typed entries (no safety field), `nextSampleIndex`
+    - Create `src/lib/intake/sampleManifest.ts` with exactly four typed entries (no safety field), `nextSampleIndex`; `sampleMemory.ts` keeps the last index in `localStorage` key `hhi_sample`, read only in the tap handler, every call in try/catch
     - Create `src/lib/intake/loadSample.ts` that fetches `/samples/<file>` and returns a `File`, throwing on failure
     - _Requirements: 9.2, 9.3, 9.5, 9.8, 9.9, 9.10_
 
@@ -116,7 +116,7 @@ Property tests for Properties 1, 2, 3, 4, 5 and 8 are required. So are the other
     - **Validates: Requirements 9.3**
 
   - [x] 3.7 Write Sample_Manifest tests
-    - `sampleManifest.test.ts`: exactly two entries; every listed file exists in `public/samples/` and every file there has an entry; types and sizes pass media validation; chosen labels are members of the option lists; no entry pre-selects a Safety_Chip; `loadSample` rejects on a failed fetch
+    - `sampleManifest.test.ts`: exactly four entries; every listed file exists in `public/samples/` and every file there has an entry; types and sizes pass media validation; chosen labels are members of the option lists; no entry pre-selects a Safety_Chip; `loadSample` rejects on a failed fetch
     - _Requirements: 9.5, 9.8, 9.9, 9.10_
 
 - [x] 4. Chips, text fields and the Live_Emergency_Notice

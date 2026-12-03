@@ -483,7 +483,8 @@ Safety comes first. The fixed `EMERGENCY_MESSAGE`, the emergency rules of `safet
 15. THE test suite SHALL include tests of the Countdown_Function for today, tomorrow, several days ahead, a passed time, and a booked time on the other side of a daylight saving change from the current time, and tests that the Header_Logo is `aria-hidden` and present on the Emergency_Page header.
 16. THE tasks of this feature SHALL remove the four-step meter component, its step-mapping module and the tests of both, and SHALL update the Normal_Baseline_Test on purpose for the changed Normal-theme classes, listing each changed class in its top comment (Requirement 1, criterion 9).
 17. THE tasks of this feature SHALL add Contrast_Registry rows for the Header_Logo on the header background, the Copy_Link_Button and the Booking_Countdown_Line, in both themes.
-18. THE App SHALL leave `src/lib/safety/`, `EMERGENCY_MESSAGE` and `src/components/sourceScan.test.ts` unchanged and SHALL add no npm package for this requirement.
+18. THE Sample_Button SHALL rotate through four Sample_Photos (`wall-hole`, `bathroom-tap`, `garage-door`, `siding`) and SHALL remember the last one that loaded in `localStorage` key `hhi_sample`, as `guided-intake` Requirement 9 says, so that a judge sees a different sample after a reload.
+9. THE App SHALL leave `src/lib/safety/`, `EMERGENCY_MESSAGE` and `src/components/sourceScan.test.ts` unchanged and SHALL add no npm package for this requirement.
 
 Note: Checked on the live site on Dec 2: the Pro job list shows the countdown under booked jobs.
 

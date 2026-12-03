@@ -25,6 +25,7 @@ function fakeResponse(status: number, blob: Blob = new Blob(['no'])): Response {
 }
 
 beforeEach(() => {
+  window.localStorage.clear();
   fetchMock = vi.fn(async () => okResponse());
   vi.stubGlobal('fetch', fetchMock);
   URL.createObjectURL = vi.fn(() => 'blob:sample');
@@ -33,6 +34,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
 
@@ -179,17 +181,15 @@ describe('Sample_Button', () => {
     expect(location().value).toBe(SECOND.location);
   });
 
-  it('rotates in manifest order and wraps', async () => {
+  it('rotates through the four samples in manifest order, then back to the wall hole', async () => {
     render(<GuidedIntake />);
-    const seen: string[] = [];
-    for (let i = 0; i < 3; i += 1) {
-      const expected = SAMPLE_MANIFEST[i % SAMPLE_MANIFEST.length].file;
-      await tapSample(expected);
-      seen.push(expected);
-      expect(fetchMock.mock.calls[i][0]).toBe(`/samples/${expected}`);
-      removeSample(expected);
+    const order = ['wall-hole.jpeg', 'bathroom-tap.jpeg', 'garage-door.jpeg', 'siding.jpeg', 'wall-hole.jpeg'];
+    expect(SAMPLE_MANIFEST.map((e) => e.file)).toEqual(order.slice(0, 4));
+    for (let i = 0; i < order.length; i += 1) {
+      await tapSample(order[i]);
+      expect(fetchMock.mock.calls[i][0]).toBe(`/samples/${order[i]}`);
+      removeSample(order[i]);
     }
-    expect(seen).toEqual([FIRST.file, SECOND.file, FIRST.file]);
   });
 
   it('on a failed fetch shows the message and changes nothing', async () => {
@@ -222,5 +222,91 @@ describe('Sample_Button', () => {
     fireEvent.click(screen.getByRole('button', { name: SAMPLE_BUTTON }));
     expect(await screen.findByText(SAMPLE_FAILED_MESSAGE)).toBeTruthy();
     expect(screen.queryAllByRole('img')).toHaveLength(0);
+  });
+});
+
+describe('Sample_Button remembered rotation (hhi_sample)', () => {
+  const KEY = 'hhi_sample';
+  const fetchedFiles = () => fetchMock.mock.calls.map((c) => c[0]);
+
+  it('continues the rotation after the component is unmounted and rendered again', async () => {
+    const first = render(<GuidedIntake />);
+    await tapSample(SAMPLE_MANIFEST[0].file);
+    first.unmount();
+
+    render(<GuidedIntake />);
+    await tapSample(SAMPLE_MANIFEST[1].file);
+    expect(fetchedFiles()).toEqual([
+      `/samples/${SAMPLE_MANIFEST[0].file}`,
+      `/samples/${SAMPLE_MANIFEST[1].file}`,
+    ]);
+  });
+
+  it('gives the wall hole after the last sample was remembered', async () => {
+    window.localStorage.setItem(KEY, String(SAMPLE_MANIFEST.length - 1));
+    render(<GuidedIntake />);
+    await tapSample(SAMPLE_MANIFEST[0].file);
+  });
+
+  it('still loads the first sample and rotates in memory when getItem throws', async () => {
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('blocked');
+    });
+    render(<GuidedIntake />);
+    await tapSample(SAMPLE_MANIFEST[0].file);
+    removeSample(SAMPLE_MANIFEST[0].file);
+    await tapSample(SAMPLE_MANIFEST[1].file);
+    expect(screen.queryByText(SAMPLE_FAILED_MESSAGE)).toBeNull();
+  });
+
+  it('still loads the first sample and rotates in memory when setItem throws', async () => {
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('quota');
+    });
+    render(<GuidedIntake />);
+    await tapSample(SAMPLE_MANIFEST[0].file);
+    removeSample(SAMPLE_MANIFEST[0].file);
+    await tapSample(SAMPLE_MANIFEST[1].file);
+    expect(screen.queryByText(SAMPLE_FAILED_MESSAGE)).toBeNull();
+    expect(window.localStorage.getItem(KEY)).toBeNull();
+  });
+
+  it('behaves as today when localStorage is missing', async () => {
+    vi.stubGlobal('localStorage', undefined);
+    render(<GuidedIntake />);
+    await tapSample(SAMPLE_MANIFEST[0].file);
+    removeSample(SAMPLE_MANIFEST[0].file);
+    await tapSample(SAMPLE_MANIFEST[1].file);
+    expect(screen.queryByText(SAMPLE_FAILED_MESSAGE)).toBeNull();
+  });
+
+  it.each(['abc', '-1', '4', '1.5', ''])('starts at the wall hole when the stored value is %j', async (stored) => {
+    window.localStorage.setItem(KEY, stored);
+    render(<GuidedIntake />);
+    await tapSample(SAMPLE_MANIFEST[0].file);
+    expect(window.localStorage.getItem(KEY)).toBe('0');
+  });
+
+  it('leaves the stored value unchanged after a failed fetch, then continues from it', async () => {
+    window.localStorage.setItem(KEY, '1');
+    fetchMock.mockImplementation(async () => fakeResponse(404));
+    render(<GuidedIntake />);
+    fireEvent.click(screen.getByRole('button', { name: SAMPLE_BUTTON }));
+    expect(await screen.findByText(SAMPLE_FAILED_MESSAGE)).toBeTruthy();
+    expect(window.localStorage.getItem(KEY)).toBe('1');
+
+    fetchMock.mockImplementation(async () => okResponse());
+    await tapSample(SAMPLE_MANIFEST[2].file);
+    expect(window.localStorage.getItem(KEY)).toBe('2');
+  });
+
+  it('stores only the index number', async () => {
+    render(<GuidedIntake />);
+    await tapSample(SAMPLE_MANIFEST[0].file);
+    removeSample(SAMPLE_MANIFEST[0].file);
+    await tapSample(SAMPLE_MANIFEST[1].file);
+    expect(window.localStorage.length).toBe(1);
+    expect(window.localStorage.key(0)).toBe(KEY);
+    expect(window.localStorage.getItem(KEY)).toBe('1');
   });
 });

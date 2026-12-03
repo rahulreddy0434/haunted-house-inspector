@@ -32,8 +32,30 @@ function sniffType(bytes: Buffer): string | null {
 }
 
 describe('Sample_Manifest', () => {
-  it('has exactly two entries', () => {
-    expect(SAMPLE_MANIFEST).toHaveLength(2);
+  it('has exactly four entries, in rotation order', () => {
+    expect(SAMPLE_MANIFEST.map((e) => e.file)).toEqual([
+      'wall-hole.jpeg',
+      'bathroom-tap.jpeg',
+      'garage-door.jpeg',
+      'siding.jpeg',
+    ]);
+  });
+
+  it('holds the garage door and siding answers', () => {
+    expect(SAMPLE_MANIFEST[2]).toEqual({
+      file: 'garage-door.jpeg',
+      description: 'A dented garage door panel, bent where two sections meet',
+      location: 'Garage',
+      duration: 'A few days',
+      extras: [],
+    });
+    expect(SAMPLE_MANIFEST[3]).toEqual({
+      file: 'siding.jpeg',
+      description: 'Wavy, uneven siding boards above a window, circled in red',
+      location: 'Outside (walls, yard or gutters)',
+      duration: 'A few weeks',
+      extras: ['After heavy rain or a storm'],
+    });
   });
 
   it('lists only files that exist, and every file in public/samples has an entry', () => {

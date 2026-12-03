@@ -350,7 +350,8 @@ In `GuidedIntake`:
 
 ```ts
 const onSample = async () => {
-  const index = nextSampleIndex(lastSampleIndex.current, SAMPLE_MANIFEST.length);
+  const previous = readSampleIndex(SAMPLE_MANIFEST.length) ?? lastSampleIndex.current; // hhi_sample, read in the handler only
+const index = nextSampleIndex(previous, SAMPLE_MANIFEST.length);
   const entry = SAMPLE_MANIFEST[index];
   try {
     const file = await loadSample(entry);
@@ -366,7 +367,7 @@ const onSample = async () => {
 };
 ```
 
-The pointer moves only on success, so a failed fetch leaves the Intake_State and the rotation unchanged (9.8). The button is shown only while `files === null` on Step 1 (4.4, 4.5, 9.1). The `applySample` action replaces the Location, Duration and Extras selections and leaves the Safety_Group and every Free_Text value alone (9.5, 9.6). The sample then goes through the normal `submit()`, so `wall-hole.jpeg` (an outlet) meets the real Safety_Layer like any other upload (9.7).
+The pointer moves only on success (the index is then written to `localStorage` key `hhi_sample` by `sampleMemory.ts`; an unreadable or invalid value means "start at the first sample", and the in-memory index carries on), so a failed fetch leaves the Intake_State and the rotation unchanged (9.8). The button is shown only while `files === null` on Step 1 (4.4, 4.5, 9.1). The `applySample` action replaces the Location, Duration and Extras selections and leaves the Safety_Group and every Free_Text value alone (9.5, 9.6). The sample then goes through the normal `submit()`, so `wall-hole.jpeg` (an outlet) meets the real Safety_Layer like any other upload (9.7).
 
 ### `StepProgress`
 
@@ -590,7 +591,7 @@ Step 1 gives `no-files` when there is no file. Step 2 gives `no-location` when `
 ```ts
 // sampleManifest.ts
 export interface SampleEntry {
-  file: 'wall-hole.jpeg' | 'bathroom-tap.jpeg';
+  file: 'wall-hole.jpeg' | 'bathroom-tap.jpeg' | 'garage-door.jpeg' | 'siding.jpeg';
   description: string;
   location: LocationOption;
   duration: DurationOption;
@@ -784,7 +785,7 @@ Both kinds of test are used. Property tests (fast-check, which is already a dev 
 | Live_Emergency_Notice | `LiveEmergencyNotice.test.tsx`: exact text equals `EMERGENCY_MESSAGE`, appears directly below the Safety_Group before any file is added, is at the top of Step 2 and Step 3, has no class token that starts with `haunted:`, has `role="alert"`, focus stays on the chip, and the text is the same after a theme toggle | 2.1 to 2.8, 13.8 |
 | Steps and buttons | `GuidedIntake.steps.test.tsx`: titles, "Step N of 3" and `aria-valuenow`, Back and Next per step, focus on the heading, scroll behaviour with and without reduced motion, error messages and focus on first invalid control | 3.1 to 3.13 |
 | Sample | `SampleButton.test.tsx`: shown only with no file, adds one file, pre-selects the manifest answers (both dropdowns and the Extras chips) that can be changed or cleared, selects no Safety_Chip, rotates and wraps (remove the sample, tap again, get the other one), keeps state and shows the message on a failed fetch | 4.4, 9.1 to 9.8, 13.7 |
-| Manifest | `sampleManifest.test.ts`: exactly two entries, every file exists in `public/samples/` and every file there has an entry, types and sizes pass media validation, labels are in the option lists | 9.9, 9.10 |
+| Manifest | `sampleManifest.test.ts`: exactly four entries, every file exists in `public/samples/` and every file there has an entry, types and sizes pass media validation, labels are in the option lists | 9.9, 9.10 |
 | Stages | `UploadStatusPanel.test.tsx` and `GuidedIntake.stages.test.tsx` with `runUploadFlow` mocked: "Uploading photos" with progress from `onProgress`, the Analysis_Stage text after `onAnalysing`, no text change when fake timers advance, focus on the stage heading, Haunted line appended, errors keep state and "Try again" works | 10.1 to 10.7, 13.9 |
 | Request body | One test reads the `fetch` body sent by `runUploadFlow` and checks the three answer fields | 7.10 |
 | Migrated tests | The cases in `UploadFlow.test.tsx` (notice prompt, rate limit card, error cards, retry) are rewritten against `GuidedIntake` before `UploadFlow.tsx` is deleted. `ContextForm` tests are deleted with `ContextForm.tsx` because their rules are now covered by Properties 4, 5 and 7 | cleanup |
