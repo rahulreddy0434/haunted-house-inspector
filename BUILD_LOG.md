@@ -674,3 +674,44 @@ All additions are optional. No field is renamed, removed or retyped.
 - Dec 2: full live check in both themes at 390 and 1280 px, the safety-reviewer pass, the final screenshots
 - Dec 3: test like a judge, README, demo data, Weekly Reset links, video
 - Dec 4: Devpost write-up and submission
+## Dec 2 to 3, 2026 (feedback changes, safety review 2, judge-test polish, sample photos, demo data, README)
+**Done**
+- Run 7 (024b438), feedback changes, Requirement 19:
+  - the header logo
+  - one urgency badge in place of the four-step meter
+  - the booking countdown: "Today", "Tomorrow", "In N days" and "The booked time has passed."
+  - the Copy link button
+- 3e86724: one main landmark on the result and emergency pages
+- 84eeed3: 31 screenshots retaken with Playwright
+- Run 8 (dbc0f90): second safety-reviewer pass, 19 findings, with the triage in `docs/safety-review.md`
+- 6fc33b2: hooks run from the workspace folder, after moving to another laptop
+- A judge-style test of the live site on Dec 3 found five things:
+  - the Weekly Reset page was unfinished
+  - junk test jobs showed in the Pro list
+  - the sample button was below the fold at 1024 x 768
+  - there was no value line
+  - Enter didn't send in the chat
+- Run 9 (fde58ac), Requirement 20: the value line, the sample button at the top of Step 1, and Enter sends with Shift+Enter adding a line, on both sides
+- Run 10 (bc352cd): four sample photos (wall hole, bathroom tap, garage door, siding), with the rotation remembered in localStorage
+- Run 11 (4c5730c): the siding sample's answers, and the Requirement 19 and 20 numbering
+- Demo data (ad56a3a): the table was emptied, then Playwright created five demo jobs (New, Waiting for reply, Accepted, Booked, Emergency) and retook 34 screenshots
+- c7452dd: the README for judges, and the tests-on-save hook path
+- The Weekly Reset site moved from systeme.io to Amplify at www.weeklyresetwr.com
+- Tests: 2,227 in 205 files
+**Kiro features used**
+- Playwright MCP for the live-site demo data and the screenshots
+- Spec updates for Requirements 19 and 20
+- The safety-reviewer agent for the second pass
+- Hooks: the pre-commit check and tests-on-save paths fixed
+**Problems and fixes**
+- The sample rotation lived in a `useRef`, so every visit started at the wall hole. It is now kept in localStorage
+- The siding photo was cropped to remove a gas meter, because an AI reply that mentioned the meter and a leak could set off the gas rule
+- A light-switch photo was left out because its orange glow could read as overheating
+- The siding sample's "After heavy rain or a storm" answer made the AI call it a roof leak, so it was removed
+- Run 10 put the rotation criterion in Requirement 19 instead of 20. Fixed in Run 11
+- Run 12 started before Run 11 was live, so the old siding answer was unticked by hand
+- The first batch of 390 px screenshots came out at desktop width and was retaken
+- `tests-on-save.json` still had the old laptop's path. Fixed in c7452dd
+**Next**
+- Dec 3 evening: the video
+- Dec 4: Devpost write-up and submission
