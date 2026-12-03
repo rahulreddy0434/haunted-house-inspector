@@ -6,6 +6,7 @@ Built with Kiro for Kiroween 2026.
 
 **Live site:** https://main.d1vac6up7roci1.amplifyapp.com
 **Tradesperson side:** https://main.d1vac6up7roci1.amplifyapp.com/pro
+**Demo video:** https://www.youtube.com/watch?v=0HGOerQMxzw
 
 ## Screenshots
 
@@ -146,5 +147,6 @@ The screen mockups the build followed are in [docs/design/](docs/design/). Later
 ## What's next
 
 - Tradesperson accounts with licence checks.
+- A phone app (homeowners asked for one)
 - "Mark job done", followed by reviews.
 - A pilot in the Greater Toronto Area (GTA).
